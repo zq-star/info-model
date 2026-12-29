@@ -1,0 +1,560 @@
+
+
+
+
+Network Working Group                                             Q. Zou
+Internet-Draft                                   Zhongguancun Laboratory
+Intended status: Informational                                     K. Xu
+Expires: 2 July 2027                                             X. Wang
+                                                     Tsinghua University
+                                                        29 December 2026
+
+
+          An Information Model for BGP Routing Anomaly Reports
+                draft-zou-nmop-bgp-anomaly-report-latest
+
+Abstract
+
+   Operators who receive reports of Border Gateway Protocol (BGP)
+   routing anomalies often need to compare observations from several
+   sources.  Reports can differ in how they group routing changes,
+   describe the routes involved, and present the reasons for a finding.
+   These differences can make it difficult to review an event across
+   systems or administrative domains.
+
+   This document defines an information model for BGP routing anomaly
+   reports.  It describes event information, routing changes, detection
+   findings, and supporting evidence.  The model provides common
+   semantics for sharing and reviewing reports independently of the
+   detection method, report encoding, or transport.
+
+About This Document
+
+   This note is to be removed before publishing as an RFC.
+
+   Status information for this document may be found at
+   https://datatracker.ietf.org/doc/draft-zou-nmop-bgp-anomaly-report/.
+
+   Discussion of this document takes place on the Network Management
+   Operations (NMOP) Working Group mailing list (mailto:nmop@ietf.org),
+   which is archived at https://mailarchive.ietf.org/arch/browse/nmop/.
+   Subscribe at https://www.ietf.org/mailman/listinfo/nmop/.
+
+Status of This Memo
+
+   This Internet-Draft is submitted in full conformance with the
+   provisions of BCP 78 and BCP 79.
+
+   Internet-Drafts are working documents of the Internet Engineering
+   Task Force (IETF).  Note that other groups may also distribute
+   working documents as Internet-Drafts.  The list of current Internet-
+   Drafts is at https://datatracker.ietf.org/drafts/current/.
+
+   Internet-Drafts are draft documents valid for a maximum of six months
+   and may be updated, replaced, or obsoleted by other documents at any
+   time.  It is inappropriate to use Internet-Drafts as reference
+   material or to cite them other than as "work in progress."
+
+   This Internet-Draft will expire on 2 July 2027.
+
+Copyright Notice
+
+   Copyright (c) 2026 IETF Trust and the persons identified as the
+   document authors.  All rights reserved.
+
+   This document is subject to BCP 78 and the IETF Trust's Legal
+   Provisions Relating to IETF Documents (https://trustee.ietf.org/
+   license-info) in effect on the date of publication of this document.
+   Please review these documents carefully, as they describe your rights
+   and restrictions with respect to this document.  Code Components
+   extracted from this document must include Revised BSD License text as
+   described in Section 4.e of the Trust Legal Provisions and are
+   provided without warranty as described in the Revised BSD License.
+
+Table of Contents
+
+   1.  Introduction
+     1.1.  Motivation
+     1.2.  Scope
+   2.  Terminology
+   3.  Relationship to Existing Work
+     3.1.  Network Anomaly and Incident Management
+     3.2.  BGP Monitoring and Routing Information
+   4.  BGP Routing Anomaly Report Information Model
+     4.1.  Model Overview
+     4.2.  Event Information
+     4.3.  Routing Changes
+     4.4.  Detection Findings
+     4.5.  Supporting Evidence
+   5.  Example of a BGP Routing Anomaly Report
+   6.  Security Considerations
+   7.  IANA Considerations
+   8.  References
+     8.1.  Normative References
+     8.2.  Informative References
+   Authors' Addresses
+
+1.  Introduction
+
+   A change in the origin autonomous system (AS) of an IP prefix can be
+   visible along several AS paths.  One monitoring system might
+   summarize the change by listing the prefix and the two origin ASes.
+   Another might present several pairs of paths, each with an
+   observation time and a set of validation results.  An operator
+   comparing these reports needs to determine which observations concern
+   the same change of origin and what led each system to flag it.
+
+1.1.  Motivation
+
+   Consider an operator who receives a report that lists two paths and a
+   route origin validation result of Invalid.  The operator needs to
+   know which path was seen first and which combination of prefix and
+   origin AS was evaluated.  A result for the previous route and a
+   result for its replacement lead to different questions about the
+   change.
+
+   The problem also arises when a single event covers several routing
+   changes.  A summary that lists all the affected prefixes and all the
+   findings together can leave the recipient unable to tell which
+   finding applies to which change.  The recipient may then need access
+   to the original monitoring system to interpret the report.
+
+   With a common description, an operator can compare the observations
+   reported by two systems and ask whether a disagreement comes from
+   different routes, different checks, or different interpretations of
+   the same evidence.
+
+1.2.  Scope
+
+   This document describes reports in which a system compares a previous
+   route with a new route.  Each route includes a prefix and an AS path.
+   The model covers changes for the same prefix and comparisons
+   involving different prefixes, such as a covering prefix and a more
+   specific prefix.  The model excludes withdrawals for which no pair of
+   routes is available.
+
+   Following the distinction in [RFC3444], this document defines an
+   information model.  The choice of data representation, exchange
+   protocol, and storage format is left to implementations.  The model
+   does not change BGP, prescribe a detection algorithm or threshold, or
+   determine how operators respond to a finding.
+
+2.  Terminology
+
+   This document uses the terms BGP route, IP prefix, and AS path as
+   defined in [RFC4271].  The use of anomaly is consistent with
+   [RFC9940].  The following terms describe information within a report.
+
+   BGP routing anomaly report:  A collection of one or more events that
+      a reporting system presents for review.
+
+   Anomaly event:  A group of routing changes that the reporting system
+      considers related.  The grouping expresses the system's view of
+      the event.  It does not establish a common cause.
+
+   Routing change:  A comparison of a previous route and a new route at
+      a reported observation time.  The order of the two routes is
+      significant.
+
+   Detection finding:  An assessment by the reporting system that a
+      routing change exhibits a particular type of suspected anomaly.
+
+   Supporting evidence:  Information that the reporting system supplies
+      to explain a finding.  It can concern the previous route, the new
+      route, or the comparison of the two.
+
+3.  Relationship to Existing Work
+
+3.1.  Network Anomaly and Incident Management
+
+   [NMOP-ARCH] describes a framework for network anomaly detection.
+   [NMOP-LIFE] describes the lifecycle of relevant network states.
+   [NMOP-SEM] provides a vocabulary for symptoms, including those
+   associated with BGP updates and withdrawals.  These concepts help an
+   operator describe a symptom and its operational context.
+
+   [NMOP-INC] addresses the management of network incidents.  [DIAG]
+   describes how diagnostic assessments relate evidence to hypotheses
+   about probable causes.  A BGP routing anomaly report can inform such
+   an assessment even when the operator has yet to identify an incident
+   or a probable cause.
+
+   This model describes the routing detail an operator can examine in
+   that context.  For example, a symptom can indicate a change in
+   reachability.  A routing anomaly report can show which prefix and AS
+   path were observed before and after the change and which route was
+   the subject of a validation result.
+
+3.2.  BGP Monitoring and Routing Information
+
+   The BGP Monitoring Protocol (BMP) [RFC7854] gives applications access
+   to route views and updates from BGP speakers.  A reporting system can
+   compare routes drawn from these views and describe its findings using
+   this model.  The same model applies to observations obtained from
+   other sources.
+
+4.  BGP Routing Anomaly Report Information Model
+
+4.1.  Model Overview
+
+   Figure 1 shows the scope of each part of the report.  An event groups
+   one or more routing changes.  Each change can have zero or more
+   findings, each with its own optional evidence.
+
+       +----------------------------------------------------------+
+       |               BGP Routing Anomaly Report                 |
+       +----------------------------------------------------------+
+       | +------------------------------------------------------+ |
+       | | Event Information             1..* events per report | |
+       | | Event identifier, start time, end time               | |
+       | | +--------------------------------------------------+ | |
+       | | | Routing Change                    1..* per event | | |
+       | | | Observation time                                 | | |
+       | | |--------------------------------------------------| | |
+       | | |     Previous Route     |        New Route        | | |
+       | | |   Prefix and AS path   |    Prefix and AS path   | | |
+       | | | +----------------------------------------------+ | | |
+       | | | | Detection Finding            0..* per change | | | |
+       | | | | Type of suspected anomaly                    | | | |
+       | | | | +------------------------------------------+ | | | |
+       | | | | | Supporting Evidence     0..* per finding | | | | |
+       | | | | | E.g., a route origin validation result   | | | | |
+       | | | | +------------------------------------------+ | | | |
+       | | | +----------------------------------------------+ | | |
+       | | +--------------------------------------------------+ | |
+       | +------------------------------------------------------+ |
+       +----------------------------------------------------------+
+
+        Figure 1: Information Model for BGP Routing Anomaly Reports
+
+   In the figure, 1..* means one or more and 0..* means zero or more.
+   The boxes show the scope of the information.  An implementation can
+   use nesting, references, or a table to preserve that scope.
+
+   When a report is regrouped for display or translated into another
+   representation, a reader needs to be able to recover the event, the
+   ordered route pair, and the observation time for each change, as well
+   as the findings and evidence that apply to it.  For example, a table
+   can state a common finding once if it identifies the rows to which
+   that finding applies.  Section 5 illustrates this convention.
+
+4.2.  Event Information
+
+   Event information lets a recipient refer to a group of observations
+   and select the time interval to examine.  The reporting system
+   determines which changes belong together.  Two systems can report
+   overlapping observations under different event identifiers.
+
+      +==================+==========================================+
+      | Element          | Meaning within the report                |
+      +==================+==========================================+
+      | Event identifier | Identifies the event within this report. |
+      +------------------+------------------------------------------+
+      | Start time       | Earliest observation time among the      |
+      |                  | changes in the event.                    |
+      +------------------+------------------------------------------+
+      | End time         | Latest observation time among the        |
+      |                  | changes in the event.                    |
+      +------------------+------------------------------------------+
+
+                         Table 1: Event Information
+
+   An event with a single observation has equal start and end times.
+   The interval describes the observations included in the report.  It
+   gives no indication of when a service was disrupted or restored.  A
+   recipient comparing reports uses a common time basis and takes
+   account of the precision of the reported times.
+
+   An event summary can also give the number of routing changes and the
+   number of distinct ordered pairs of previous and new prefixes.  Each
+   change contributes once to the first count, even if it has multiple
+   findings.  Repeated observations of the same prefix pair contribute
+   once to the second count.
+
+4.3.  Routing Changes
+
+   A routing change includes an observation time and two routes.  The
+   observation time is when the reporting system observed the new route
+   for this comparison.  The previous route supplies the point of
+   comparison.  Retaining both prefixes makes it possible to distinguish
+   a change for a given prefix from the appearance of a more specific
+   route within it.
+
+        +==================+======================================+
+        | Element          | Information conveyed                 |
+        +==================+======================================+
+        | Observation time | Time associated with this            |
+        |                  | observation of the new route.        |
+        +------------------+--------------------------------------+
+        | Previous route   | Previous IP prefix, including prefix |
+        |                  | length, and complete AS path.        |
+        +------------------+--------------------------------------+
+        | New route        | New IP prefix, including prefix      |
+        |                  | length, and complete AS path.        |
+        +------------------+--------------------------------------+
+
+                Table 2: Information for Each Routing Change
+
+   The AS path preserves segment types and boundaries, the order of AS
+   numbers in sequences, and any repeated AS numbers.  A comparison of
+   origin ASes alone loses changes elsewhere in the path.  The origin AS
+   of a route is distinct from the BGP ORIGIN attribute.
+
+   A more specific route can coexist with its covering route.  In that
+   case, the order of the pair indicates the comparison the system made.
+   It does not imply withdrawal of the covering route.
+
+   Reports can group changes by the ordered pair of prefixes.  Changes
+   within the group retain their individual observation times, paths,
+   findings, and evidence.
+
+   Two details are optional.  A path difference value can describe the
+   comparison.  A candidate AS or prefix can guide further examination.
+   The meaning and scale of a path difference value depend on the method
+   that produced it.  Values from different methods may be incomparable.
+   A candidate for examination carries no attribution of responsibility.
+
+4.4.  Detection Findings
+
+   Each finding names a type of suspected anomaly for a particular
+   routing change.  A classification expresses the reporting system's
+   assessment.  Other systems can classify the same observation
+   differently.
+
+   Examples of findings include the following.
+
+   *  An anomalous origin AS change.  The system considers the change
+      from one origin AS to another unexpected for the prefixes
+      involved.
+
+   *  A suspected route leak.  The system considers the observed
+      propagation of a route potentially inconsistent with its intended
+      scope, as discussed in [RFC7908].
+
+   *  Suspected AS path forgery.  The system questions whether the AS
+      path reflects the propagation of the route.
+
+   *  A possible Route Origin Authorization (ROA) configuration error.
+      The system suspects that an authorization fails to reflect the
+      intended origination of the prefix.  [RFC9582] describes ROAs.
+
+   The list is illustrative.  When two findings concern the same change,
+   their evidence can differ.  A report preserves each finding
+   separately so that a recipient can review them independently.
+
+   A routing change can be included without a finding.  For example, it
+   may provide context for another change in the event.  An empty set of
+   findings makes no assertion about whether the route is legitimate or
+   whether a particular check was performed.
+
+4.5.  Supporting Evidence
+
+   An item of supporting evidence describes an observation or a check
+   that contributed to a particular finding.  It identifies what was
+   examined and the result.  Its meaning depends on whether it concerns
+   the previous route, the new route, or their comparison.  This scope
+   can be clear from the description itself.
+
+   A Resource Public Key Infrastructure (RPKI) route origin validation
+   result concerns a prefix and its origin AS [RFC6811] [RFC8481].  For
+   instance, Invalid for the new route says nothing about the validation
+   state of the previous route.  It also leaves open whether the route
+   or an authorization was misconfigured.
+
+   Other evidence can include an Internet Routing Registry (IRR) route
+   object comparison, WHOIS registration information, inferred AS
+   business relationships, or an AS adjacency missing from the system's
+   routing history.  An adjacency absent from one system's history may
+   be visible to a system with different coverage.
+
+   Evidence is optional for each finding.  Its absence implies neither a
+   successful nor a failed check.  A report can present shared evidence
+   once if it makes clear which findings the evidence supports.
+
+5.  Example of a BGP Routing Anomaly Report
+
+   This example uses the model in Section 4 to describe a change in the
+   origin AS of a prefix.  All values are illustrative.  The prefix and
+   AS numbers come from the documentation ranges in [RFC5737] and
+   [RFC5398], respectively.
+
+   *Event information.* Event 1 covers two changes for one prefix.  The
+   observation interval starts at 2024-04-15T10:00:00Z and ends at
+   2024-04-15T10:00:30Z.  The timestamps use the format in [RFC3339].
+
+   *Routing changes.* The previous and new prefixes are both
+   203.0.113.0/24 in each row of Table 3.  Times are in UTC on 15 April
+   2024.  Each path consists of a single AS sequence, with the origin AS
+   on the right.
+
+          +============+===================+===================+
+          | Time (UTC) | Previous AS path  | New AS path       |
+          +============+===================+===================+
+          | 10:00:00   | 64496 64497 64498 | 64496 64497 64499 |
+          +------------+-------------------+-------------------+
+          | 10:00:30   | 64500 64497 64498 | 64500 64497 64499 |
+          +------------+-------------------+-------------------+
+
+               Table 3: Routing Changes for 203.0.113.0/24
+
+   *Detection findings.* For each of the two changes, the reporting
+   system identifies an anomalous origin AS change from AS64498 to
+   AS64499.
+
+   *Supporting evidence.* The following evidence applies to the finding
+   for each row.
+
+   *  The reporting system associates AS64498 and AS64499 with different
+      organizations.
+
+   *  Route origin validation for the new route (203.0.113.0/24,
+      AS64499) returns Invalid.
+
+   *  The origin AS in the IRR route object examined for 203.0.113.0/24
+      differs from AS64499.
+
+   Both observations retain their own paths and times.  A recipient can
+   review the common finding against either pair of routes.
+
+6.  Security Considerations
+
+   A routing anomaly report can influence operational decisions.  A
+   forged report, a stale observation, or evidence associated with the
+   wrong route could lead an operator to filter legitimate routes.
+   Recipients should verify the source and integrity of a report, check
+   the observation interval, and corroborate findings before changing
+   routing policy.  Authentication of a sender alone cannot establish
+   the accuracy of its findings.
+
+   AS paths, exact observation times, and details of validation checks
+   can reveal routing relationships, monitoring coverage, or internal
+   policy.  In combination, they may identify a network even after its
+   AS number has been replaced.  Operators sharing reports across
+   administrative boundaries should restrict access to the intended
+   recipients and disclose only the detail needed for review.  If a
+   report is redacted, the remaining evidence should still be associated
+   with the correct routes and findings.
+
+   The exchange mechanism is responsible for protecting reports in
+   transit.  Implementations storing reports should protect them against
+   unauthorized disclosure and modification.
+
+7.  IANA Considerations
+
+   This document has no IANA actions.
+
+8.  References
+
+8.1.  Normative References
+
+   [RFC4271]  Rekhter, Y., Ed., Li, T., Ed., and S. Hares, Ed., "A
+              Border Gateway Protocol 4 (BGP-4)", RFC 4271,
+              DOI 10.17487/RFC4271, January 2006,
+              <https://www.rfc-editor.org/rfc/rfc4271>.
+
+8.2.  Informative References
+
+   [DIAG]     Kosuru, G., "A YANG Data Model for Network Incident
+              Diagnostic Assessments", Work in Progress, Internet-Draft,
+              draft-kosuru-nmop-incident-diagnosis-yang-00, 23 November
+              2026, <https://datatracker.ietf.org/doc/html/draft-kosuru-
+              nmop-incident-diagnosis-yang-00>.
+
+   [NMOP-ARCH]
+              Graf, T., Du, W., Francois, P., and A. H. Feng, "A
+              Framework for a Network Anomaly Detection Architecture",
+              Work in Progress, Internet-Draft, draft-ietf-nmop-network-
+              anomaly-architecture-08, 6 July 2026,
+              <https://datatracker.ietf.org/doc/html/draft-ietf-nmop-
+              network-anomaly-architecture-08>.
+
+   [NMOP-INC] Hu, T., Contreras, L. M., Wu, Q., Davis, N., and C. Feng,
+              "A YANG Data Model for Network Incident Management", Work
+              in Progress, Internet-Draft, draft-ietf-nmop-network-
+              incident-yang-20, 16 October 2026,
+              <https://datatracker.ietf.org/doc/html/draft-ietf-nmop-
+              network-incident-yang-20>.
+
+   [NMOP-LIFE]
+              Riccobene, V., Graf, T., Du, W., and A. H. Feng, "Network
+              Anomaly Detection Lifecycle", Work in Progress, Internet-
+              Draft, draft-ietf-nmop-network-anomaly-lifecycle-08, 17
+              November 2026, <https://datatracker.ietf.org/doc/html/
+              draft-ietf-nmop-network-anomaly-lifecycle-08>.
+
+   [NMOP-SEM] Graf, T., Du, W., Feng, A. H., and V. Riccobene, "Semantic
+              Metadata Annotation for Network Anomaly Detection", Work
+              in Progress, Internet-Draft, draft-ietf-nmop-network-
+              anomaly-semantics-06, 6 July 2026,
+              <https://datatracker.ietf.org/doc/html/draft-ietf-nmop-
+              network-anomaly-semantics-06>.
+
+   [RFC3339]  Klyne, G. and C. Newman, "Date and Time on the Internet:
+              Timestamps", RFC 3339, DOI 10.17487/RFC3339, July 2002,
+              <https://www.rfc-editor.org/rfc/rfc3339>.
+
+   [RFC3444]  Pras, A. and J. Schoenwaelder, "On the Difference between
+              Information Models and Data Models", RFC 3444,
+              DOI 10.17487/RFC3444, January 2003,
+              <https://www.rfc-editor.org/rfc/rfc3444>.
+
+   [RFC5398]  Huston, G., "Autonomous System (AS) Number Reservation for
+              Documentation Use", RFC 5398, DOI 10.17487/RFC5398,
+              December 2008, <https://www.rfc-editor.org/rfc/rfc5398>.
+
+   [RFC5737]  Arkko, J., Cotton, M., and L. Vegoda, "IPv4 Address Blocks
+              Reserved for Documentation", RFC 5737,
+              DOI 10.17487/RFC5737, January 2010,
+              <https://www.rfc-editor.org/rfc/rfc5737>.
+
+   [RFC6811]  Mohapatra, P., Scudder, J., Ward, D., Bush, R., and R.
+              Austein, "BGP Prefix Origin Validation", RFC 6811,
+              DOI 10.17487/RFC6811, January 2013,
+              <https://www.rfc-editor.org/rfc/rfc6811>.
+
+   [RFC7854]  Scudder, J., Ed., Fernando, R., and S. Stuart, "BGP
+              Monitoring Protocol (BMP)", RFC 7854,
+              DOI 10.17487/RFC7854, June 2016,
+              <https://www.rfc-editor.org/rfc/rfc7854>.
+
+   [RFC7908]  Sriram, K., Montgomery, D., McPherson, D., Osterweil, E.,
+              and B. Dickson, "Problem Definition and Classification of
+              BGP Route Leaks", RFC 7908, DOI 10.17487/RFC7908, June
+              2016, <https://www.rfc-editor.org/rfc/rfc7908>.
+
+   [RFC8481]  Bush, R., "Clarifications to BGP Origin Validation Based
+              on Resource Public Key Infrastructure (RPKI)", RFC 8481,
+              DOI 10.17487/RFC8481, September 2018,
+              <https://www.rfc-editor.org/rfc/rfc8481>.
+
+   [RFC9582]  Snijders, J., Maddison, B., Lepinski, M., Kong, D., and S.
+              Kent, "A Profile for Route Origin Authorizations (ROAs)",
+              RFC 9582, DOI 10.17487/RFC9582, May 2024,
+              <https://www.rfc-editor.org/rfc/rfc9582>.
+
+   [RFC9940]  Davis, N., Ed., Farrel, A., Ed., Graf, T., Wu, Q., and C.
+              Yu, "Some Key Terms for Network Fault and Problem
+              Management", RFC 9940, DOI 10.17487/RFC9940, April 2026,
+              <https://www.rfc-editor.org/rfc/rfc9940>.
+
+Authors' Addresses
+
+   Qian Zou
+   Zhongguancun Laboratory
+   Beijing
+   China
+   Email: zouqian@zgclab.edu.cn
+
+
+   Ke Xu
+   Tsinghua University
+   Beijing
+   China
+   Email: xuke@tsinghua.edu.cn
+
+
+   Xiaoliang Wang
+   Tsinghua University
+   Beijing
+   China
+   Email: wangxiaoliang0623@foxmail.com
