@@ -481,9 +481,7 @@ Table of Contents
 
 Acknowledgments
 
-   The authors thank the contributors to [NMOP-ARCH], [NMOP-LIFE], and
-   [NMOP-SEM] for their work on network anomaly detection and
-   management.
+   TODO acknowledge.
 
 Authors' Addresses
 
