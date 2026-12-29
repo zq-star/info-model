@@ -72,10 +72,7 @@ author:
 normative:
   RFC4271:
 informative:
-  RFC3339:
   RFC3444:
-  RFC5398:
-  RFC5737:
   RFC6811:
   RFC7854:
   RFC7908:
@@ -116,18 +113,19 @@ grouping the information can make it hard to compare their findings.
 
 ## Motivation {#motivation}
 
-Suppose a report lists a change of origin autonomous system (AS)
-and a suspected route leak for the same prefix. It also lists a
-route origin validation result and a sequence of inferred AS
-relationships. An operator reviewing the report needs to know
-whether the two findings concern the same routing change, which
-route was validated, and which part of the AS path prompted the
-leak finding.
+The route to a prefix can change several times during an
+observation interval. A finding associated only with the prefix
+leaves the operator to determine which change prompted it. Even
+when the change is clear, the operator needs to know which route
+each check examined. For example, a check on the origin autonomous
+system (AS) may concern the previous route or the new route.
 
-A report that preserves these associations lets the operator review
-the two findings independently. It also lets the operator determine
-whether two reports differ in the routes observed, the checks performed,
-or the interpretation of the results.
+A single change can also give rise to several findings. If a report
+lists all the evidence for the event together, the recipient may
+have to infer which checks support each finding. Preserving these
+associations lets operators review findings independently and
+determine whether differences between reports arise from the routes
+observed, the checks performed, or the interpretation of the results.
 
 ## Scope {#scope}
 
@@ -151,10 +149,6 @@ or determine how operators respond to a finding.
 The terms BGP route, IP prefix, and AS path follow {{RFC4271}}.
 The term anomaly is used as in {{RFC9940}}. The following terms
 are defined for use in this document.
-
-BGP routing anomaly report:
-: Information about one or more suspected BGP routing anomalies,
-  organized by anomaly event for review by a recipient.
 
 Anomaly event:
 : A set of routing changes that a reporting system groups together
@@ -210,9 +204,11 @@ obtained from other sources.
 
 ## Model Overview {#overview}
 
-A report describes an anomaly event in terms of four kinds of
-information. The arrows in {{report-model}} show how these relate
-within the event.
+A BGP routing anomaly report describes one or more anomaly events.
+For each event, the model describes event information, routing
+changes, detection findings, and supporting evidence.
+{{report-model}} shows how these four categories of information
+relate within an event.
 
 ~~~ ascii-art
 +-----------------------+                 +-----------------------+
@@ -234,10 +230,11 @@ Supporting evidence explains why the system reported that finding.
 A report can preserve these associations by grouping related
 information or by using explicit references.
 
-For example, a recipient reviewing a suspected route leak can follow
-the finding to the affected route pair and examine the AS relationships
-that led to the finding. Other checks on the same route pair may
-support a different finding, as illustrated in {{example}}.
+A recipient can start with a finding, identify the pair of routes
+it concerns, and examine the evidence for that finding. Conversely,
+a recipient comparing the two routes can identify all findings
+about that change, even if the event includes other changes for the
+same prefix.
 
 ## Event Information {#event}
 
@@ -261,8 +258,8 @@ start and end times are equal.
 
 A prefix group consists of changes with the same previous prefix and
 the same new prefix. The order of the two prefixes matters. The
-counts can be derived from the changes. A change with two findings
-contributes only once to the routing change count.
+counts can be derived from the changes. Each change counts once,
+regardless of the number of findings associated with it.
 
 ## Routing Changes {#changes}
 
@@ -272,11 +269,11 @@ also lists two optional results of analyzing that pair of routes.
 
 | Element | Description | Use |
 |:--------|:------------|:----|
-| Observation time | Time the new route was observed. | Core observation |
-| Previous route | Earlier IP prefix and full AS path. | Core observation |
-| New route | New IP prefix and full AS path. | Core observation |
-| Path difference value | Measure of how the two paths differ. | Optional analysis |
-| Candidate AS or prefix | An AS or prefix for further review. | Optional analysis |
+| Observation time | Time the new route was observed. | Core |
+| Previous route | Earlier IP prefix and full AS path. | Core |
+| New route | New IP prefix and full AS path. | Core |
+| Path difference value | Measure of how the two paths differ. | Optional |
+| Candidate AS or prefix | An AS or prefix for further review. | Optional |
 {: #change-fields title="Information for Each Routing Change"}
 
 For example, a system that receives an update for a prefix can
@@ -332,88 +329,45 @@ previous route, the new route, or a comparison of both routes.
 
 For example, a Resource Public Key Infrastructure (RPKI) route
 origin validation result concerns a prefix and its origin AS
-{{RFC6811}} {{RFC8481}}. An Invalid result for the new route
-says nothing about the state of the previous route. A comparison
-of the organizations associated with the two origins concerns
-both routes.
+{{RFC6811}} {{RFC8481}}. When the origin changes, the report
+indicates which origin was validated. A comparison of the
+organizations associated with the two origins concerns both routes.
 
-Other examples include a check against an Internet Routing Registry
-(IRR) route object, WHOIS registration information, inferred AS
-relationships, and a comparison with previously observed paths.
-For example, a report might indicate that an AS adjacency in the
-new path has not appeared in the reporting system's routing history.
-A second system with different coverage may have observed that
-adjacency before.
+Other evidence can include checks against Internet Routing Registry
+(IRR) route objects, WHOIS registration information, inferred AS
+relationships, and comparisons with previously observed paths.
+For a suspected route leak, identifying the sequence of AS
+relationships in question lets a recipient review the relevant
+part of the path.
+
+The interpretation of a check can depend on the reporting system's
+coverage. For example, an AS adjacency that is new to one system
+may already appear in another system's routing history.
 
 A report can present evidence shared by several findings once if
 the recipient can identify which findings it supports. Omitted
 evidence implies neither a successful nor a failed check.
 
-# Example of a BGP Routing Anomaly Report {#example}
-
-This fictional example illustrates two findings for one routing
-change. The prefix and AS numbers come from the documentation
-ranges in {{RFC5737}} and {{RFC5398}}. The time, routes, organizational
-affiliations, AS relationships, and validation results are invented
-for this example.
-
-**Event information.** Event 1 contains one routing change for
-203.0.113.0/24. Its start and end times coincide with the
-observation time of the change.
-
-**Routing change.** At 2024-04-15T10:00:00Z, the reporting system
-observed a new route to the same prefix and compared it with the
-route it had previously stored. The timestamp uses the format in
-{{RFC3339}}.
-
-Previous AS path:
-: `64496 64497 64498`
-
-New AS path:
-: `64496 64497 64500 64499`
-
-The timestamp belongs to the new observation. The rightmost AS
-in each sequence is the origin AS. To follow the propagation of
-the announcement from its origin, read each path from right to left.
-
-**Detection findings and supporting evidence.** Each row in
-{{example-findings}} gives a separate finding for this change
-and the evidence supporting it.
-
-| Detection finding | What was checked | Supporting evidence |
-|:------------------|:-----------------|:--------------------|
-| Anomalous origin AS change | Previous and new origins | The origin ASes belong to different organizations. For this prefix, origin validation returned Valid for AS64498 and Invalid for AS64499. |
-| Suspected route leak | New AS path | AS64500 appears to have learned the route from one provider (AS64499) and advertised it to another (AS64497). |
-{: #example-findings title="Two Findings for One Routing Change"}
-
-The first finding concerns who originated the route. The second
-depends on the inference that AS64499 and AS64497 both provide
-transit to AS64500, as in {{Section 3.1 of RFC7908}}. If that
-inference is incorrect, the reason for suspecting a leak falls
-away. The origin validation results remain unchanged.
-
 # Security Considerations {#security}
 
-A routing anomaly report can influence operational decisions.
-A forged report, a stale observation, or evidence associated with
-the wrong route could lead an operator to filter legitimate routes.
-Recipients should verify the source and integrity of a report,
-check the observation interval, and corroborate findings before
-changing routing policy. Authentication of a sender alone cannot
-establish the accuracy of its findings.
+Associating evidence with the wrong route or finding can lead an
+operator to filter a legitimate route. For example, after a change
+of origin AS, a recipient might mistakenly apply a validation result
+for the previous route to the new route. Forged or outdated
+information can lead to similar errors. Before changing routing
+policy, operators should verify the source and integrity of the
+information, check the observation interval, and corroborate the
+finding against the relevant routing data.
 
-AS paths, exact observation times, and details of validation checks
-can reveal routing relationships, monitoring coverage, or internal
-policy. In combination, they may identify a network even after its
-AS number has been replaced. Operators sharing reports across
-administrative boundaries should restrict access to the intended
-recipients and disclose only the detail needed for review. If a
-report is redacted, the remaining evidence should still be associated
-with the correct routes and findings.
-
-The exchange mechanism is responsible for protecting reports in
-transit. Implementations storing reports should protect them against
-unauthorized disclosure and modification.
+AS paths, precise observation times, and details of validation
+checks can reveal routing relationships, monitoring coverage, or
+internal policies. Systems that exchange or store this information
+should protect it against unauthorized disclosure and modification.
+Operators sharing information across administrative boundaries
+should limit access to the intended recipients and disclose only
+the details needed for review. When redacting information, they
+should preserve the associations between the remaining evidence,
+findings, and routing changes.
 
 # IANA Considerations {#iana}
 
