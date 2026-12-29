@@ -1,15 +1,36 @@
 ---
-title: "An Information Model for BGP Routing Anomaly Reports"
-abbrev: "BGP Routing Anomaly Reports"
+###
+# Internet-Draft Markdown Template
+#
+# Rename this file from draft-todo-yourname-protocol.md to get started.
+# Draft name format is "draft-<yourname>-<workgroup>-<name>.md".
+#
+# For initial setup, you only need to edit the first block of fields.
+# Only "title" needs to be changed; delete "abbrev" if your title is short.
+# Any other content can be edited, but be careful not to introduce errors.
+# Some fields will be set automatically during setup if they are unchanged.
+#
+# Don't include "-00" or "-latest" in the filename.
+# Labels in the form draft-<yourname>-<workgroup>-<name>-latest are used by
+# the tools to refer to the current version; see "docname" for example.
+#
+# This template uses kramdown-rfc: https://github.com/cabo/kramdown-rfc
+# You can replace the entire file if you prefer a different format.
+# Change the file extension to match the format (.xml for XML, etc...)
+#
+###
+title: "An Information Model for Reporting BGP Routing Anomalies"
+abbrev: "Reporting BGP Routing Anomalies"
 category: info
 
 docname: draft-zou-nmop-bgp-anomaly-report-latest
-submissiontype: IETF
+submissiontype: IETF  # also: "independent", "editorial", "IAB", or "IRTF"
 number:
 date:
+consensus: true
 v: 3
 area: "Operations and Management"
-workgroup: "Network Working Group"
+workgroup: Network Management Operations Working Group
 keyword:
   - BGP
   - routing anomalies
@@ -19,23 +40,28 @@ venue:
   type: Working Group
   mail: nmop@ietf.org
   arch: https://mailarchive.ietf.org/arch/browse/nmop/
+  github: zq-star/info-model
+  latest: https://zq-star.github.io/info-model/draft-00/draft-zou-nmop-bgp-anomaly-report.html
 
 author:
-  - fullname: Qian Zou
+ -
+    fullname: Qian Zou
     initials: Q.
     surname: Zou
     organization: Zhongguancun Laboratory
     city: Beijing
     country: China
     email: zouqian@zgclab.edu.cn
-  - fullname: Ke Xu
+ -
+    fullname: Ke Xu
     initials: K.
     surname: Xu
     organization: Tsinghua University
     city: Beijing
     country: China
     email: xuke@tsinghua.edu.cn
-  - fullname: Xiaoliang Wang
+ -
+    fullname: Xiaoliang Wang
     initials: X.
     surname: Wang
     organization: Tsinghua University
@@ -66,49 +92,42 @@ informative:
 
 --- abstract
 
-Operators who receive reports of Border Gateway Protocol (BGP) routing
-anomalies often need to compare observations from several sources.
-Reports can differ in how they group routing changes, describe the
-routes involved, and present the reasons for a finding. These
-differences can make it difficult to review an event across systems
-or administrative domains.
+Operators comparing reports of Border Gateway Protocol (BGP) routing
+anomalies need to know which routes changed, what each reporting
+system flagged, and which observations support each finding. Reports
+that list routes, findings, and checks separately can obscure these
+relationships.
 
-This document defines an information model for BGP routing anomaly
-reports. It describes event information, routing changes, detection
-findings, and supporting evidence. The model provides common semantics
-for sharing and reviewing reports independently of the detection
-method, report encoding, or transport.
+This document defines an information model for reporting BGP routing
+anomalies. It describes event information, routing changes, detection
+findings, and supporting evidence. It specifies how to associate a
+finding with the change it concerns and with the evidence supporting
+it, independently of the detection method or report format.
 
 --- middle
 
 # Introduction {#intro}
 
-A change in the origin autonomous system (AS) of an IP prefix can be
-visible along several AS paths. One monitoring system might summarize
-the change by listing the prefix and the two origin ASes. Another
-might present several pairs of paths, each with an observation time
-and a set of validation results. An operator comparing these reports
-needs to determine which observations concern the same change of
-origin and what led each system to flag it.
+A network operator may receive reports about the same IP prefix from
+several monitoring systems. One system may group related routing
+changes into an event. Another may report each change separately.
+Even when the systems observed the same routes, different ways of
+grouping the information can make it hard to compare their findings.
 
 ## Motivation {#motivation}
 
-Consider an operator who receives a report that lists two paths and
-a route origin validation result of Invalid. The operator needs to
-know which path was seen first and which combination of prefix and
-origin AS was evaluated. A result for the previous route and a result
-for its replacement lead to different questions about the change.
+Suppose a report lists a change of origin autonomous system (AS)
+and a suspected route leak for the same prefix. It also lists a
+route origin validation result and a sequence of inferred AS
+relationships. An operator reviewing the report needs to know
+whether the two findings concern the same routing change, which
+route was validated, and which part of the AS path prompted the
+leak finding.
 
-The problem also arises when a single event covers several routing
-changes. A summary that lists all the affected prefixes and all the
-findings together can leave the recipient unable to tell which
-finding applies to which change. The recipient may then need access
-to the original monitoring system to interpret the report.
-
-With a common description, an operator can compare the observations
-reported by two systems and ask whether a disagreement comes from
-different routes, different checks, or different interpretations of
-the same evidence.
+A report that preserves these associations lets the operator review
+the two findings independently. It also lets the operator determine
+whether two reports differ in the routes observed, the checks performed,
+or the interpretation of the results.
 
 ## Scope {#scope}
 
@@ -125,34 +144,37 @@ protocol, and storage format is left to implementations. The model
 does not change BGP, prescribe a detection algorithm or threshold,
 or determine how operators respond to a finding.
 
-# Terminology {#terms}
+# Conventions and Definitions
 
-This document uses the terms BGP route, IP prefix, and AS path as
-defined in {{RFC4271}}.
-The use of anomaly is consistent with {{RFC9940}}. The following
-terms describe information within a report.
+{::boilerplate bcp14-tagged}
+
+The terms BGP route, IP prefix, and AS path follow {{RFC4271}}.
+The term anomaly is used as in {{RFC9940}}. The following terms
+are defined for use in this document.
 
 BGP routing anomaly report:
-: A collection of one or more events that a reporting system
-  presents for review.
+: Information about one or more suspected BGP routing anomalies,
+  organized by anomaly event for review by a recipient.
 
 Anomaly event:
-: A group of routing changes that the reporting system considers
-  related. The grouping expresses the system's view of the event.
-  It does not establish a common cause.
+: A set of routing changes that a reporting system groups together
+  for review. This grouping can span multiple observation times.
+  It is distinct from the instantaneous Event in {{RFC9940}} and
+  does not imply that the changes share a cause.
 
 Routing change:
-: A comparison of a previous route and a new route at a reported
-  observation time. The order of the two routes is significant.
+: A comparison of a newly observed route with a previously observed
+  route used as its reference. The observation time of the change
+  is the time at which the new route was observed.
 
 Detection finding:
-: An assessment by the reporting system that a routing change
-  exhibits a particular type of suspected anomaly.
+: An assessment that a particular routing change exhibits a
+  suspected type of anomaly.
 
 Supporting evidence:
-: Information that the reporting system supplies to explain a
+: An observation or check result that helps explain a particular
   finding. It can concern the previous route, the new route, or
-  the comparison of the two.
+  the comparison between them.
 
 # Relationship to Existing Work {#related}
 
@@ -184,255 +206,189 @@ system can compare routes drawn from these views and describe its
 findings using this model. The same model applies to observations
 obtained from other sources.
 
-# BGP Routing Anomaly Report Information Model {#model}
+# Information Model for Reporting BGP Routing Anomalies {#model}
 
 ## Model Overview {#overview}
 
-{{report-model}} shows the scope of each part of the report. An event
-groups one or more routing changes. Each change can have zero or more
-findings, each with its own optional evidence.
+A report presents four kinds of information for each anomaly event.
+{{report-model}} shows how a recipient can connect a finding to its evidence
+and to the routes under review.
 
-<figure anchor="report-model">
-<name>Information Model for BGP Routing Anomaly Reports</name>
-<artset>
-<artwork type="svg" align="center"><svg xmlns="http://www.w3.org/2000/svg" version="1.2" baseProfile="tiny" width="520" height="413" viewBox="0 0 780 620">
-<title>Information Model for BGP Routing Anomaly Reports</title>
-<desc>A report contains one or more anomaly events. For each event, the report gives the event identifier, start and end times, and one or more routing changes. A change has an observation time, a previous route and a new route, each with its prefix and AS path. It may have zero or more detection findings. A finding can include zero or more items of supporting evidence.</desc>
-<rect width="780" height="620" x="0" y="0" fill="white"/>
-<g stroke="black" fill="white" stroke-width="1.8">
-<rect x="16" y="16" width="748" height="588"/>
-<path d="M16 74 H764"/>
-<rect x="38" y="96" width="704" height="486"/>
-<rect x="60" y="190" width="660" height="370"/>
-<rect x="82" y="358" width="616" height="180"/>
-<rect x="104" y="444" width="572" height="72"/>
-</g>
-<g stroke="black" fill="none" stroke-width="1.2">
-<path d="M82 268 H698 M390 268 V340"/>
-</g>
-<g fill="black" font-family="sans-serif">
-<text x="390" y="54" text-anchor="middle" font-weight="bold" font-size="25">BGP Routing Anomaly Report</text>
-<g font-weight="bold" font-size="22">
-<text x="60" y="131">Event Information</text>
-<text x="82" y="225">Routing Change</text>
-<text x="104" y="393">Detection Finding</text>
-<text x="126" y="474">Supporting Evidence</text>
-</g>
-<g font-size="18" text-anchor="end">
-<text x="720" y="131">1..* events per report</text>
-<text x="698" y="225">1..* per event</text>
-<text x="676" y="393">0..* per change</text>
-<text x="654" y="474">0..* per finding</text>
-</g>
-<g font-size="19">
-<text x="60" y="162">Event identifier, start time, end time</text>
-<text x="82" y="254">Observation time</text>
-<text x="104" y="423">Type of suspected anomaly</text>
-<text x="126" y="502">For example, a route origin validation result</text>
-</g>
-<g font-size="19" text-anchor="middle">
-<text x="236" y="296" font-weight="bold">Previous Route</text>
-<text x="544" y="296" font-weight="bold">New Route</text>
-<text x="236" y="326">Prefix and AS path</text>
-<text x="544" y="326">Prefix and AS path</text>
-</g>
-</g>
-</svg></artwork>
-<artwork type="ascii-art" align="center">
-+----------------------------------------------------------+
-|               BGP Routing Anomaly Report                 |
-+----------------------------------------------------------+
-| +------------------------------------------------------+ |
-| | Event Information             1..* events per report | |
-| | Event identifier, start time, end time               | |
-| | +--------------------------------------------------+ | |
-| | | Routing Change                    1..* per event | | |
-| | | Observation time                                 | | |
-| | |--------------------------------------------------| | |
-| | |     Previous Route     |        New Route        | | |
-| | |   Prefix and AS path   |    Prefix and AS path   | | |
-| | | +----------------------------------------------+ | | |
-| | | | Detection Finding            0..* per change | | | |
-| | | | Type of suspected anomaly                    | | | |
-| | | | +------------------------------------------+ | | | |
-| | | | | Supporting Evidence     0..* per finding | | | | |
-| | | | | E.g., a route origin validation result   | | | | |
-| | | | +------------------------------------------+ | | | |
-| | | +----------------------------------------------+ | | |
-| | +--------------------------------------------------+ | |
-| +------------------------------------------------------+ |
-+----------------------------------------------------------+
-</artwork>
-</artset>
-</figure>
+~~~ ascii-art
++-------------------------+             +-------------------------+
+|    Event Information    |<---share----|     Routing Changes     |
+| Event ID, times, counts |             |   Time and route pair   |
++-------------------------+             +-------------------------+
+                                                     ^
+                                                     |
+                                                     | apply to
+                                                     |
++-------------------------+             +-------------------------+
+|   Supporting Evidence   |--explains-->|   Detection Findings    |
+|    Checks and results   |             |  Suspected anomalies    |
++-------------------------+             +-------------------------+
+~~~
+{: #report-model title="Information in a BGP Routing Anomaly Report" artwork-align="center"}
 
-In the figure, `1..*` means one or more and `0..*` means zero or
-more. The boxes show the scope of the information. An implementation
-can use nesting, references, or a table to preserve that scope.
+Routing changes in one event share the event information. A finding
+applies to a particular change. Supporting evidence explains that
+finding. These associations can be preserved by grouping the information
+in a report or by referring to it explicitly.
 
-When a report is regrouped for display or translated into another
-representation, a reader needs to be able to recover the event, the
-ordered route pair, and the observation time for each change, as well
-as the findings and evidence that apply to it. For example, a table
-can state a common finding once if it identifies the rows to which
-that finding applies. {{example}} illustrates this convention.
+For example, a recipient reviewing a suspected route leak can follow
+the finding to the affected route pair and examine the AS relationships
+that led to the finding. Other checks on the same route pair may
+support a different finding, as illustrated in {{example}}.
 
 ## Event Information {#event}
 
-Event information lets a recipient refer to a group of observations
-and select the time interval to examine. The reporting system
-determines which changes belong together. Two systems can report
-overlapping observations under different event identifiers.
+{{event-fields}} describes the information shared by all changes in
+an event. In {{event-fields}} and {{change-fields}}, "Core" identifies
+the information that describes the event or change. "Optional"
+identifies details that the reporting system can omit.
 
-| Element | Meaning within the report |
-|:--------|:--------------------------|
-| Event identifier | Identifies the event within this report. |
-| Start time | Earliest observation time among the changes in the event. |
-| End time | Latest observation time among the changes in the event. |
+| Element | Description | Use |
+|:--------|:------------|:----|
+| Event identifier | Identifies the event within the report. | Core |
+| Start time | Earliest observation time in the event. | Core |
+| End time | Latest observation time in the event. | Core |
+| Prefix group count | Number of distinct prefix pairs. | Optional |
+| Routing change count | Number of changes in the event. | Optional |
 {: #event-fields title="Event Information"}
 
-An event with a single observation has equal start and end times.
-The interval describes the observations included in the report.
-It gives no indication of when a service was disrupted or restored.
-A recipient comparing reports uses a common time basis and takes
-account of the precision of the reported times.
+The interval covers the reported observations. For an event with
+only one routing change, the start and end times are equal. The interval can differ from the duration
+of a service disruption.
 
-An event summary can also give the number of routing changes and the
-number of distinct ordered pairs of previous and new prefixes. Each
-change contributes once to the first count, even if it has multiple
-findings. Repeated observations of the same prefix pair contribute
-once to the second count.
+A prefix group consists of changes with the same previous prefix and
+the same new prefix. The order of the two prefixes matters. The
+counts can be derived from the changes. A change with two findings
+contributes only once to the routing change count.
 
 ## Routing Changes {#changes}
 
-A routing change includes an observation time and two routes. The
-observation time is when the reporting system observed the new route
-for this comparison. The previous route supplies the point of
-comparison. Retaining both prefixes makes it possible to distinguish
-a change for a given prefix from the appearance of a more specific
-route within it.
+Each change has one observation time and a pair of routes, as shown
+in {{change-fields}}. The reporting system uses a route that it
+observed earlier as the reference for the comparison.
 
-| Element | Information conveyed |
-|:--------|:---------------------|
-| Observation time | Time associated with this observation of the new route. |
-| Previous route | Previous IP prefix, including prefix length, and complete AS path. |
-| New route | New IP prefix, including prefix length, and complete AS path. |
+| Element | Description | Use |
+|:--------|:------------|:----|
+| Observation time | Time the new route was observed. | Core |
+| Previous route | Earlier IP prefix and full AS path. | Core |
+| New route | Newly observed IP prefix and full AS path. | Core |
+| Path difference value | Measure of the difference between paths. | Optional |
+| Candidate AS or prefix | An AS or prefix for further review. | Optional |
 {: #change-fields title="Information for Each Routing Change"}
 
-The AS path preserves segment types and boundaries, the order of
-AS numbers in sequences, and any repeated AS numbers. A comparison of origin ASes alone loses
-changes elsewhere in the path. The origin AS of a route is distinct
-from the BGP ORIGIN attribute.
+For example, a system that receives an update for a prefix can
+compare the announced route with the route previously held for
+that prefix. It reports the update's observation time once. The
+previous route supplies the comparison value. The report need
+not include the time at which that route was first seen.
 
-A more specific route can coexist with its covering route. In that
-case, the order of the pair indicates the comparison the system made.
-It does not imply withdrawal of the covering route.
+Each prefix includes its prefix length. The two prefixes can be
+identical, or the new prefix can be more specific than the previous
+one. In the latter case, the covering route can remain available.
+The AS path preserves segment boundaries, segment types, AS order
+within sequences, and repeated AS numbers.
 
-Reports can group changes by the ordered pair of prefixes. Changes
-within the group retain their individual observation times, paths,
-findings, and evidence.
-
-Two details are optional. A path difference value can describe the
-comparison. A candidate AS or prefix can guide further examination.
-The meaning and scale of a path difference value depend on the method
-that produced it. Values from different methods may be incomparable.
-A candidate for examination carries no attribution of responsibility.
+The scale of a path difference value depends on the method used to
+compute it. A candidate identifies where to investigate without
+assigning responsibility.
 
 ## Detection Findings {#findings}
 
-Each finding names a type of suspected anomaly for a particular
-routing change. A classification expresses the reporting system's
-assessment. Other systems can classify the same observation
-differently.
+Each finding identifies the suspected anomaly for a particular
+routing change. A change can have one finding, several findings,
+or none. A change without a finding can provide context for other
+changes in the event. The absence of a finding does not establish
+that a route is legitimate.
 
 Examples of findings include the following.
 
 * An anomalous origin AS change. The system considers the change
-  from one origin AS to another unexpected for the prefixes involved.
+  of origin unexpected for the prefix in question.
 
-* A suspected route leak. The system considers the observed
-  propagation of a route potentially inconsistent with its intended
-  scope, as discussed in {{RFC7908}}.
+* A suspected route leak. The observed propagation may have
+  exceeded the intended scope of the route {{RFC7908}}.
 
-* Suspected AS path forgery. The system questions whether the AS
-  path reflects the propagation of the route.
+* Suspected AS path forgery. The system questions whether the
+  AS path reflects the propagation of the route.
 
 * A possible Route Origin Authorization (ROA) configuration error.
   The system suspects that an authorization fails to reflect the
   intended origination of the prefix. {{RFC9582}} describes ROAs.
 
-The list is illustrative. When two findings concern the same change,
-their evidence can differ. A report preserves each finding separately
-so that a recipient can review them independently.
-
-A routing change can be included without a finding. For example,
-it may provide context for another change in the event. An empty set
-of findings makes no assertion about whether the route is legitimate
-or whether a particular check was performed.
+These examples illustrate the meaning of a finding. Reporting
+systems can use different classifications and detection methods.
 
 ## Supporting Evidence {#evidence}
 
-An item of supporting evidence describes an observation or a check
-that contributed to a particular finding. It identifies what was
-examined and the result. Its meaning depends on whether it concerns
-the previous route, the new route, or their comparison. This scope
-can be clear from the description itself.
+For each finding, a report can give the observations and checks
+that support it. Each item of evidence makes clear what was
+examined and what the system observed. Its scope can be the
+previous route, the new route, or a comparison of both routes.
 
-A Resource Public Key Infrastructure (RPKI) route origin validation
-result concerns a prefix and its origin AS {{RFC6811}} {{RFC8481}}.
-For instance, Invalid for the new route says nothing about the
-validation state of the previous route. It also leaves open whether
-the route or an authorization was misconfigured.
+For example, a Resource Public Key Infrastructure (RPKI) route
+origin validation result concerns a prefix and its origin AS
+{{RFC6811}} {{RFC8481}}. An Invalid result for the new route
+says nothing about the state of the previous route. A comparison
+of the organizations associated with the two origins concerns
+both routes.
 
-Other evidence can include an Internet Routing Registry (IRR) route
-object comparison, WHOIS registration information, inferred AS
-business relationships, or an AS adjacency missing from the system's
-routing history. An adjacency absent from one system's history may
-be visible to a system with different coverage.
+Other examples include a check against an Internet Routing Registry
+(IRR) route object, WHOIS registration information, inferred AS
+relationships, and a comparison with previously observed paths.
+For example, a report might indicate that an AS adjacency in the
+new path has not appeared in the reporting system's routing history.
+A second system with different coverage may have observed that
+adjacency before.
 
-Evidence is optional for each finding. Its absence implies neither a
-successful nor a failed check. A report can present shared evidence
-once if it makes clear which findings the evidence supports.
+A report can present evidence shared by several findings once if
+the recipient can identify which findings it supports. Omitted
+evidence implies neither a successful nor a failed check.
 
 # Example of a BGP Routing Anomaly Report {#example}
 
-This example uses the model in {{model}} to describe a change in
-the origin AS of a prefix. All values are illustrative. The prefix
-and AS numbers come from the documentation ranges in {{RFC5737}}
-and {{RFC5398}}, respectively.
+This example shows how two findings about one routing change can
+be reviewed independently. The prefix and AS numbers are drawn
+from the documentation ranges in {{RFC5737}} and {{RFC5398}}.
+All values and AS relationships are illustrative.
 
-**Event information.** Event 1 covers two changes for one prefix. The
-observation interval starts at
-2024-04-15T10:00:00Z and ends at 2024-04-15T10:00:30Z. The timestamps
-use the format in {{RFC3339}}.
+**Event information.** Event 1 contains one routing change for
+203.0.113.0/24. Its start and end times coincide with the
+observation time of the change.
 
-**Routing changes.** The previous and new prefixes are both
-203.0.113.0/24 in each row of {{example-paths}}. Times are in UTC on
-15 April 2024. Each path consists of a single AS sequence, with the
-origin AS on the right.
+**Routing change.** At 2024-04-15T10:00:00Z, the reporting system
+observed a new route to the same prefix and compared it with the
+route it had previously stored. The timestamp uses the format in
+{{RFC3339}}.
 
-| Time (UTC) | Previous AS path | New AS path |
-|:-----------|:-----------------|:------------|
-| 10:00:00 | 64496 64497 64498 | 64496 64497 64499 |
-| 10:00:30 | 64500 64497 64498 | 64500 64497 64499 |
-{: #example-paths title="Routing Changes for 203.0.113.0/24"}
+Previous AS path:
+: `64496 64497 64498`
 
-**Detection findings.** For each of the two changes, the reporting
-system identifies an anomalous origin AS change from AS64498 to
-AS64499.
+New AS path:
+: `64496 64497 64500 64499`
 
-**Supporting evidence.** The following evidence applies to the
-finding for each row.
+The timestamp belongs to the new observation. The rightmost AS
+in each sequence is the origin AS. To follow the propagation of
+the announcement from its origin, read each path from right to left.
 
-* The reporting system associates AS64498 and AS64499 with different
-  organizations.
-* Route origin validation for the new route (203.0.113.0/24,
-  AS64499) returns Invalid.
-* The origin AS in the IRR route object examined for 203.0.113.0/24
-  differs from AS64499.
+**Detection findings and supporting evidence.** Each row in
+{{example-findings}} gives a separate finding for this change
+and the evidence supporting it.
 
-Both observations retain their own paths and times. A recipient can
-review the common finding against either pair of routes.
+| Detection finding | What was checked | Supporting evidence |
+|:------------------|:-----------------|:--------------------|
+| Anomalous origin AS change | Previous and new origins | The origin ASes belong to different organizations. For this prefix, origin validation returned Valid for AS64498 and Invalid for AS64499. |
+| Suspected route leak | New AS path | AS64500 appears to have learned the route from one provider (AS64499) and advertised it to another (AS64497). |
+{: #example-findings title="Two Findings for One Routing Change"}
+
+The first finding concerns who originated the route. The second
+depends on the inference that AS64499 and AS64497 both provide
+transit to AS64500, as in {{Section 3.1 of RFC7908}}. If that
+inference is incorrect, the reason for suspecting a leak falls
+away. The origin validation results remain unchanged.
 
 # Security Considerations {#security}
 
@@ -462,3 +418,10 @@ unauthorized disclosure and modification.
 This document has no IANA actions.
 
 --- back
+
+# Acknowledgments
+{:numbered="false"}
+
+The authors thank the contributors to {{NMOP-ARCH}}, {{NMOP-LIFE}},
+and {{NMOP-SEM}} for their work on network anomaly detection and
+management.
