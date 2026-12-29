@@ -210,30 +210,29 @@ obtained from other sources.
 
 ## Model Overview {#overview}
 
-A report presents four kinds of information for each anomaly event.
-{{report-model}} shows how a recipient can connect a finding to its evidence
-and to the routes under review.
+A report describes an anomaly event in terms of four kinds of
+information. The arrows in {{report-model}} show how these relate
+within the event.
 
 ~~~ ascii-art
-+-------------------------+             +-------------------------+
-|    Event Information    |<---share----|     Routing Changes     |
-| Event ID, times, counts |             |   Time and route pair   |
-+-------------------------+             +-------------------------+
-                                                     ^
-                                                     |
-                                                     | apply to
-                                                     |
-+-------------------------+             +-------------------------+
-|   Supporting Evidence   |--explains-->|   Detection Findings    |
-|    Checks and results   |             |  Suspected anomalies    |
-+-------------------------+             +-------------------------+
++-----------------------+                 +-----------------------+
+|   Event Information   |---summarizes--->|    Routing Changes    |
++-----------------------+                 +-----------------------+
+                                                      ^
+                                                      |
+                                                      | concern
+                                                      |
++-----------------------+                 +-----------------------+
+|  Supporting Evidence  |----supports---->|  Detection Findings   |
++-----------------------+                 +-----------------------+
 ~~~
-{: #report-model title="Information in a BGP Routing Anomaly Report" artwork-align="center"}
+{: #report-model title="Relationships within a BGP Routing Anomaly Event" artwork-align="center"}
 
-Routing changes in one event share the event information. A finding
-applies to a particular change. Supporting evidence explains that
-finding. These associations can be preserved by grouping the information
-in a report or by referring to it explicitly.
+Event information summarizes the routing changes in the event.
+Each detection finding concerns a particular routing change.
+Supporting evidence explains why the system reported that finding.
+A report can preserve these associations by grouping related
+information or by using explicit references.
 
 For example, a recipient reviewing a suspected route leak can follow
 the finding to the affected route pair and examine the AS relationships
@@ -256,9 +255,9 @@ identifies details that the reporting system can omit.
 | Routing change count | Number of changes in the event. | Optional |
 {: #event-fields title="Event Information"}
 
-The interval covers the reported observations. For an event with
-only one routing change, the start and end times are equal. The interval can differ from the duration
-of a service disruption.
+The interval covers the reported observations and can differ from
+the duration of a service disruption. For a single change, the
+start and end times are equal.
 
 A prefix group consists of changes with the same previous prefix and
 the same new prefix. The order of the two prefixes matters. The
@@ -267,17 +266,17 @@ contributes only once to the routing change count.
 
 ## Routing Changes {#changes}
 
-Each change has one observation time and a pair of routes, as shown
-in {{change-fields}}. The reporting system uses a route that it
-observed earlier as the reference for the comparison.
+The core observations for each change are the time the new route
+was observed and the two routes being compared. {{change-fields}}
+also lists two optional results of analyzing that pair of routes.
 
 | Element | Description | Use |
 |:--------|:------------|:----|
-| Observation time | Time the new route was observed. | Core |
-| Previous route | Earlier IP prefix and full AS path. | Core |
-| New route | Newly observed IP prefix and full AS path. | Core |
-| Path difference value | Measure of the difference between paths. | Optional |
-| Candidate AS or prefix | An AS or prefix for further review. | Optional |
+| Observation time | Time the new route was observed. | Core observation |
+| Previous route | Earlier IP prefix and full AS path. | Core observation |
+| New route | New IP prefix and full AS path. | Core observation |
+| Path difference value | Measure of how the two paths differ. | Optional analysis |
+| Candidate AS or prefix | An AS or prefix for further review. | Optional analysis |
 {: #change-fields title="Information for Each Routing Change"}
 
 For example, a system that receives an update for a prefix can
@@ -292,8 +291,10 @@ one. In the latter case, the covering route can remain available.
 The AS path preserves segment boundaries, segment types, AS order
 within sequences, and repeated AS numbers.
 
-The scale of a path difference value depends on the method used to
-compute it. A candidate identifies where to investigate without
+A report can include either or both optional items once per
+routing change, even when the system reports no finding. The scale
+of the path difference value depends on the comparison method.
+A candidate AS or prefix indicates where to investigate without
 assigning responsibility.
 
 ## Detection Findings {#findings}
@@ -350,10 +351,11 @@ evidence implies neither a successful nor a failed check.
 
 # Example of a BGP Routing Anomaly Report {#example}
 
-This example shows how two findings about one routing change can
-be reviewed independently. The prefix and AS numbers are drawn
-from the documentation ranges in {{RFC5737}} and {{RFC5398}}.
-All values and AS relationships are illustrative.
+This fictional example illustrates two findings for one routing
+change. The prefix and AS numbers come from the documentation
+ranges in {{RFC5737}} and {{RFC5398}}. The time, routes, organizational
+affiliations, AS relationships, and validation results are invented
+for this example.
 
 **Event information.** Event 1 contains one routing change for
 203.0.113.0/24. Its start and end times coincide with the
