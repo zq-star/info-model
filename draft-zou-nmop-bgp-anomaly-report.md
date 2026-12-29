@@ -373,11 +373,10 @@ findings, and routing changes.
 
 This document has no IANA actions.
 
+
 --- back
 
 # Acknowledgments
 {:numbered="false"}
 
-The authors thank the contributors to {{NMOP-ARCH}}, {{NMOP-LIFE}},
-and {{NMOP-SEM}} for their work on network anomaly detection and
-management.
+TODO acknowledge.
