@@ -4,22 +4,21 @@
 <meta charset="utf-8">
 <meta content="Common,Latin" name="scripts">
 <meta content="initial-scale=1.0" name="viewport">
-<title>An Information Model for BGP Routing Anomaly Reports</title>
+<title>An Information Model for Reporting BGP Routing Anomalies</title>
 <meta content="Qian Zou" name="author">
 <meta content="Ke Xu" name="author">
 <meta content="Xiaoliang Wang" name="author">
 <meta content="
-       Operators who receive reports of Border Gateway Protocol (BGP) routing
-anomalies often need to compare observations from several sources.
-Reports can differ in how they group routing changes, describe the
-routes involved, and present the reasons for a finding. These
-differences can make it difficult to review an event across systems
-or administrative domains. 
-       This document defines an information model for BGP routing anomaly
-reports. It describes event information, routing changes, detection
-findings, and supporting evidence. The model provides common semantics
-for sharing and reviewing reports independently of the detection
-method, report encoding, or transport. 
+       Operators comparing reports of Border Gateway Protocol (BGP) routing
+anomalies need to know which routes changed, what each reporting
+system flagged, and which observations support each finding. Reports
+that list routes, findings, and checks separately can obscure these
+relationships. 
+       This document defines an information model for reporting BGP routing
+anomalies. It describes event information, routing changes, detection
+findings, and supporting evidence. It specifies how to associate a
+finding with the change it concerns and with the evidence supporting
+it, independently of the detection method or report format. 
     " name="description">
 <meta content="xml2rfc 3.35.0" name="generator">
 <meta content="BGP" name="keyword">
@@ -1054,7 +1053,7 @@ svg {
 <table class="ears">
 <thead><tr>
 <td class="left">Internet-Draft</td>
-<td class="center">BGP Routing Anomaly Reports</td>
+<td class="center">Reporting BGP Routing Anomalies</td>
 <td class="right">December 2026</td>
 </tr></thead>
 <tfoot><tr>
@@ -1067,7 +1066,7 @@ svg {
 <div id="internal-metadata" class="document-information">
 <dl id="identifiers">
 <dt class="label-workgroup">Workgroup:</dt>
-<dd class="workgroup">Network Working Group</dd>
+<dd class="workgroup">Network Management Operations Working Group</dd>
 <dt class="label-internet-draft">Internet-Draft:</dt>
 <dd class="internet-draft">draft-zou-nmop-bgp-anomaly-report-latest</dd>
 <dt class="label-published">Published:</dt>
@@ -1095,20 +1094,19 @@ svg {
 </dd>
 </dl>
 </div>
-<h1 id="title">An Information Model for BGP Routing Anomaly Reports</h1>
+<h1 id="title">An Information Model for Reporting BGP Routing Anomalies</h1>
 <section id="section-abstract">
       <h2 id="abstract"><a href="#abstract" class="selfRef">Abstract</a></h2>
-<p id="section-abstract-1">Operators who receive reports of Border Gateway Protocol (BGP) routing
-anomalies often need to compare observations from several sources.
-Reports can differ in how they group routing changes, describe the
-routes involved, and present the reasons for a finding. These
-differences can make it difficult to review an event across systems
-or administrative domains.<a href="#section-abstract-1" class="pilcrow">¶</a></p>
-<p id="section-abstract-2">This document defines an information model for BGP routing anomaly
-reports. It describes event information, routing changes, detection
-findings, and supporting evidence. The model provides common semantics
-for sharing and reviewing reports independently of the detection
-method, report encoding, or transport.<a href="#section-abstract-2" class="pilcrow">¶</a></p>
+<p id="section-abstract-1">Operators comparing reports of Border Gateway Protocol (BGP) routing
+anomalies need to know which routes changed, what each reporting
+system flagged, and which observations support each finding. Reports
+that list routes, findings, and checks separately can obscure these
+relationships.<a href="#section-abstract-1" class="pilcrow">¶</a></p>
+<p id="section-abstract-2">This document defines an information model for reporting BGP routing
+anomalies. It describes event information, routing changes, detection
+findings, and supporting evidence. It specifies how to associate a
+finding with the change it concerns and with the evidence supporting
+it, independently of the detection method or report format.<a href="#section-abstract-2" class="pilcrow">¶</a></p>
 </section>
 <section class="note rfcEditorRemove" id="section-note.1">
       <h2 id="name-about-this-document">
@@ -1116,12 +1114,15 @@ method, report encoding, or transport.<a href="#section-abstract-2" class="pilcr
       </h2>
 <p id="section-note.1-1">This note is to be removed before publishing as an RFC.<a href="#section-note.1-1" class="pilcrow">¶</a></p>
 <p id="section-note.1-2">
+        The latest revision of this draft can be found at <span><a href="https://zq-star.github.io/info-model/draft-00/draft-zou-nmop-bgp-anomaly-report.html">https://zq-star.github.io/info-model/draft-00/draft-zou-nmop-bgp-anomaly-report.html</a></span>.
         Status information for this document may be found at <span><a href="https://datatracker.ietf.org/doc/draft-zou-nmop-bgp-anomaly-report/">https://datatracker.ietf.org/doc/draft-zou-nmop-bgp-anomaly-report/</a></span>.<a href="#section-note.1-2" class="pilcrow">¶</a></p>
 <p id="section-note.1-3">
         Discussion of this document takes place on the
         Network Management Operations (NMOP) Working Group mailing list (<span><a href="mailto:nmop@ietf.org">mailto:nmop@ietf.org</a></span>),
         which is archived at <span><a href="https://mailarchive.ietf.org/arch/browse/nmop/">https://mailarchive.ietf.org/arch/browse/nmop/</a></span>.
         Subscribe at <span><a href="https://www.ietf.org/mailman/listinfo/nmop/">https://www.ietf.org/mailman/listinfo/nmop/</a></span>.<a href="#section-note.1-3" class="pilcrow">¶</a></p>
+<p id="section-note.1-4">Source for this draft and an issue tracker can be found at
+        <span><a href="https://github.com/zq-star/info-model">https://github.com/zq-star/info-model</a></span>.<a href="#section-note.1-4" class="pilcrow">¶</a></p>
 </section>
 <div id="status-of-memo">
 <section id="section-boilerplate.1">
@@ -1183,7 +1184,7 @@ method, report encoding, or transport.<a href="#section-abstract-2" class="pilcr
             </ul>
 </li>
           <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.2">
-            <p id="section-toc.1-1.2.1"><a href="#section-2" class="auto internal xref">2</a>.  <a href="#name-terminology" class="internal xref">Terminology</a></p>
+            <p id="section-toc.1-1.2.1"><a href="#section-2" class="auto internal xref">2</a>.  <a href="#name-conventions-and-definitions" class="internal xref">Conventions and Definitions</a></p>
 </li>
           <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.3">
             <p id="section-toc.1-1.3.1"><a href="#section-3" class="auto internal xref">3</a>.  <a href="#name-relationship-to-existing-wo" class="internal xref">Relationship to Existing Work</a></p>
@@ -1197,7 +1198,7 @@ method, report encoding, or transport.<a href="#section-abstract-2" class="pilcr
             </ul>
 </li>
           <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.4">
-            <p id="section-toc.1-1.4.1"><a href="#section-4" class="auto internal xref">4</a>.  <a href="#name-bgp-routing-anomaly-report-" class="internal xref">BGP Routing Anomaly Report Information Model</a></p>
+            <p id="section-toc.1-1.4.1"><a href="#section-4" class="auto internal xref">4</a>.  <a href="#name-information-model-for-repor" class="internal xref">Information Model for Reporting BGP Routing Anomalies</a></p>
 <ul class="compact toc ulBare ulEmpty">
 <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.4.2.1">
                 <p id="section-toc.1-1.4.2.1.1"><a href="#section-4.1" class="auto internal xref">4.1</a>.  <a href="#name-model-overview" class="internal xref">Model Overview</a></p>
@@ -1237,7 +1238,10 @@ method, report encoding, or transport.<a href="#section-abstract-2" class="pilcr
             </ul>
 </li>
           <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.9">
-            <p id="section-toc.1-1.9.1"><a href="#appendix-A" class="auto internal xref"></a><a href="#name-authors-addresses" class="internal xref">Authors' Addresses</a></p>
+            <p id="section-toc.1-1.9.1"><a href="#appendix-A" class="auto internal xref"></a><a href="#name-acknowledgments" class="internal xref">Acknowledgments</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.10">
+            <p id="section-toc.1-1.10.1"><a href="#appendix-B" class="auto internal xref"></a><a href="#name-authors-addresses" class="internal xref">Authors' Addresses</a></p>
 </li>
         </ul>
 </nav>
@@ -1248,32 +1252,27 @@ method, report encoding, or transport.<a href="#section-abstract-2" class="pilcr
       <h2 id="name-introduction">
 <a href="#section-1" class="section-number selfRef">1. </a><a href="#name-introduction" class="section-name selfRef">Introduction</a>
       </h2>
-<p id="section-1-1">A change in the origin autonomous system (AS) of an IP prefix can be
-visible along several AS paths. One monitoring system might summarize
-the change by listing the prefix and the two origin ASes. Another
-might present several pairs of paths, each with an observation time
-and a set of validation results. An operator comparing these reports
-needs to determine which observations concern the same change of
-origin and what led each system to flag it.<a href="#section-1-1" class="pilcrow">¶</a></p>
+<p id="section-1-1">A network operator may receive reports about the same IP prefix from
+several monitoring systems. One system may group related routing
+changes into an event. Another may report each change separately.
+Even when the systems observed the same routes, different ways of
+grouping the information can make it hard to compare their findings.<a href="#section-1-1" class="pilcrow">¶</a></p>
 <div id="motivation">
 <section id="section-1.1">
         <h3 id="name-motivation">
 <a href="#section-1.1" class="section-number selfRef">1.1. </a><a href="#name-motivation" class="section-name selfRef">Motivation</a>
         </h3>
-<p id="section-1.1-1">Consider an operator who receives a report that lists two paths and
-a route origin validation result of Invalid. The operator needs to
-know which path was seen first and which combination of prefix and
-origin AS was evaluated. A result for the previous route and a result
-for its replacement lead to different questions about the change.<a href="#section-1.1-1" class="pilcrow">¶</a></p>
-<p id="section-1.1-2">The problem also arises when a single event covers several routing
-changes. A summary that lists all the affected prefixes and all the
-findings together can leave the recipient unable to tell which
-finding applies to which change. The recipient may then need access
-to the original monitoring system to interpret the report.<a href="#section-1.1-2" class="pilcrow">¶</a></p>
-<p id="section-1.1-3">With a common description, an operator can compare the observations
-reported by two systems and ask whether a disagreement comes from
-different routes, different checks, or different interpretations of
-the same evidence.<a href="#section-1.1-3" class="pilcrow">¶</a></p>
+<p id="section-1.1-1">Suppose a report lists a change of origin autonomous system (AS)
+and a suspected route leak for the same prefix. It also lists a
+route origin validation result and a sequence of inferred AS
+relationships. An operator reviewing the report needs to know
+whether the two findings concern the same routing change, which
+route was validated, and which part of the AS path prompted the
+leak finding.<a href="#section-1.1-1" class="pilcrow">¶</a></p>
+<p id="section-1.1-2">A report that preserves these associations lets the operator review
+the two findings independently. It also lets the operator determine
+whether two reports differ in the routes observed, the checks performed,
+or the interpretation of the results.<a href="#section-1.1-2" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="scope">
@@ -1296,46 +1295,51 @@ or determine how operators respond to a finding.<a href="#section-1.2-2" class="
 </div>
 </section>
 </div>
-<div id="terms">
+<div id="conventions-and-definitions">
 <section id="section-2">
-      <h2 id="name-terminology">
-<a href="#section-2" class="section-number selfRef">2. </a><a href="#name-terminology" class="section-name selfRef">Terminology</a>
+      <h2 id="name-conventions-and-definitions">
+<a href="#section-2" class="section-number selfRef">2. </a><a href="#name-conventions-and-definitions" class="section-name selfRef">Conventions and Definitions</a>
       </h2>
-<p id="section-2-1">This document uses the terms BGP route, IP prefix, and AS path as
-defined in <span>[<a href="#RFC4271" class="cite xref">RFC4271</a>]</span>.
-The use of anomaly is consistent with <span>[<a href="#RFC9940" class="cite xref">RFC9940</a>]</span>. The following
-terms describe information within a report.<a href="#section-2-1" class="pilcrow">¶</a></p>
-<span class="break"></span><dl class="dlParallel" id="section-2-2">
-        <dt id="section-2-2.1">BGP routing anomaly report:</dt>
-        <dd style="margin-left: 1.5em" id="section-2-2.2">
-          <p id="section-2-2.2.1">A collection of one or more events that a reporting system
-presents for review.<a href="#section-2-2.2.1" class="pilcrow">¶</a></p>
+<p id="section-2-1">The key words "<span class="bcp14">MUST</span>", "<span class="bcp14">MUST NOT</span>", "<span class="bcp14">REQUIRED</span>", "<span class="bcp14">SHALL</span>", "<span class="bcp14">SHALL NOT</span>", "<span class="bcp14">SHOULD</span>", "<span class="bcp14">SHOULD NOT</span>", "<span class="bcp14">RECOMMENDED</span>", "<span class="bcp14">NOT RECOMMENDED</span>",
+"<span class="bcp14">MAY</span>", and "<span class="bcp14">OPTIONAL</span>" in this document are to be interpreted as
+described in BCP 14 <span>[<a href="#RFC2119" class="cite xref">RFC2119</a>]</span> <span>[<a href="#RFC8174" class="cite xref">RFC8174</a>]</span> when, and only when, they
+appear in all capitals, as shown here.<a href="#section-2-1" class="pilcrow">¶</a></p>
+<p id="section-2-2">The terms BGP route, IP prefix, and AS path follow <span>[<a href="#RFC4271" class="cite xref">RFC4271</a>]</span>.
+The term anomaly is used as in <span>[<a href="#RFC9940" class="cite xref">RFC9940</a>]</span>. The following terms
+are defined for use in this document.<a href="#section-2-2" class="pilcrow">¶</a></p>
+<span class="break"></span><dl class="dlParallel" id="section-2-3">
+        <dt id="section-2-3.1">BGP routing anomaly report:</dt>
+        <dd style="margin-left: 1.5em" id="section-2-3.2">
+          <p id="section-2-3.2.1">Information about one or more suspected BGP routing anomalies,
+organized by anomaly event for review by a recipient.<a href="#section-2-3.2.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
-<dt id="section-2-2.3">Anomaly event:</dt>
-        <dd style="margin-left: 1.5em" id="section-2-2.4">
-          <p id="section-2-2.4.1">A group of routing changes that the reporting system considers
-related. The grouping expresses the system's view of the event.
-It does not establish a common cause.<a href="#section-2-2.4.1" class="pilcrow">¶</a></p>
+<dt id="section-2-3.3">Anomaly event:</dt>
+        <dd style="margin-left: 1.5em" id="section-2-3.4">
+          <p id="section-2-3.4.1">A set of routing changes that a reporting system groups together
+for review. This grouping can span multiple observation times.
+It is distinct from the instantaneous Event in <span>[<a href="#RFC9940" class="cite xref">RFC9940</a>]</span> and
+does not imply that the changes share a cause.<a href="#section-2-3.4.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
-<dt id="section-2-2.5">Routing change:</dt>
-        <dd style="margin-left: 1.5em" id="section-2-2.6">
-          <p id="section-2-2.6.1">A comparison of a previous route and a new route at a reported
-observation time. The order of the two routes is significant.<a href="#section-2-2.6.1" class="pilcrow">¶</a></p>
+<dt id="section-2-3.5">Routing change:</dt>
+        <dd style="margin-left: 1.5em" id="section-2-3.6">
+          <p id="section-2-3.6.1">A comparison of a newly observed route with a previously observed
+route used as its reference. The observation time of the change
+is the time at which the new route was observed.<a href="#section-2-3.6.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
-<dt id="section-2-2.7">Detection finding:</dt>
-        <dd style="margin-left: 1.5em" id="section-2-2.8">
-          <p id="section-2-2.8.1">An assessment by the reporting system that a routing change
-exhibits a particular type of suspected anomaly.<a href="#section-2-2.8.1" class="pilcrow">¶</a></p>
+<dt id="section-2-3.7">Detection finding:</dt>
+        <dd style="margin-left: 1.5em" id="section-2-3.8">
+          <p id="section-2-3.8.1">An assessment that a particular routing change exhibits a
+suspected type of anomaly.<a href="#section-2-3.8.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
-<dt id="section-2-2.9">Supporting evidence:</dt>
-        <dd style="margin-left: 1.5em" id="section-2-2.10">
-          <p id="section-2-2.10.1">Information that the reporting system supplies to explain a
+<dt id="section-2-3.9">Supporting evidence:</dt>
+        <dd style="margin-left: 1.5em" id="section-2-3.10">
+          <p id="section-2-3.10.1">An observation or check result that helps explain a particular
 finding. It can concern the previous route, the new route, or
-the comparison of the two.<a href="#section-2-2.10.1" class="pilcrow">¶</a></p>
+the comparison between them.<a href="#section-2-3.10.1" class="pilcrow">¶</a></p>
 </dd>
       <dd class="break"></dd>
 </dl>
@@ -1384,79 +1388,47 @@ obtained from other sources.<a href="#section-3.2-1" class="pilcrow">¶</a></p>
 </div>
 <div id="model">
 <section id="section-4">
-      <h2 id="name-bgp-routing-anomaly-report-">
-<a href="#section-4" class="section-number selfRef">4. </a><a href="#name-bgp-routing-anomaly-report-" class="section-name selfRef">BGP Routing Anomaly Report Information Model</a>
+      <h2 id="name-information-model-for-repor">
+<a href="#section-4" class="section-number selfRef">4. </a><a href="#name-information-model-for-repor" class="section-name selfRef">Information Model for Reporting BGP Routing Anomalies</a>
       </h2>
 <div id="overview">
 <section id="section-4.1">
         <h3 id="name-model-overview">
 <a href="#section-4.1" class="section-number selfRef">4.1. </a><a href="#name-model-overview" class="section-name selfRef">Model Overview</a>
         </h3>
-<p id="section-4.1-1"><a href="#report-model" class="auto internal xref">Figure 1</a> shows the scope of each part of the report. An event
-groups one or more routing changes. Each change can have zero or more
-findings, each with its own optional evidence.<a href="#section-4.1-1" class="pilcrow">¶</a></p>
-<span id="name-information-model-for-bgp-r"></span><div id="report-model">
+<p id="section-4.1-1">A report presents four kinds of information for each anomaly event.
+<a href="#report-model" class="auto internal xref">Figure 1</a> shows how a recipient can connect a finding to its evidence
+and to the routes under review.<a href="#section-4.1-1" class="pilcrow">¶</a></p>
+<span id="name-information-in-a-bgp-routin"></span><div id="report-model">
 <figure id="figure-1">
-          <div id="section-4.1-2.1">
-            <div class="alignCenter art-svg artwork" id="section-4.1-2.1.1">
-<svg xmlns="http://www.w3.org/2000/svg" version="1.2" baseProfile="tiny" width="520" height="413" viewBox="0 0 780 620">
-                <title>Information Model for BGP Routing Anomaly Reports</title>
-                <desc>A report contains one or more anomaly events. For each event, the report gives the event identifier, start and end times, and one or more routing changes. A change has an observation time, a previous route and a new route, each with its prefix and AS path. It may have zero or more detection findings. A finding can include zero or more items of supporting evidence.</desc>
-                <rect width="780" height="620" x="0" y="0" fill="white"></rect>
-                <g stroke="black" fill="white" stroke-width="1.8">
-                  <rect x="16" y="16" width="748" height="588"></rect>
-                  <path d="M16 74 H764"></path>
-                  <rect x="38" y="96" width="704" height="486"></rect>
-                  <rect x="60" y="190" width="660" height="370"></rect>
-                  <rect x="82" y="358" width="616" height="180"></rect>
-                  <rect x="104" y="444" width="572" height="72"></rect>
-                </g>
-                <g stroke="black" fill="none" stroke-width="1.2">
-                  <path d="M82 268 H698 M390 268 V340"></path>
-                </g>
-                <g fill="black" font-family="sans-serif">
-                  <text x="390" y="54" text-anchor="middle" font-weight="bold" font-size="25">BGP Routing Anomaly Report</text>
-                  <g font-weight="bold" font-size="22">
-                    <text x="60" y="131">Event Information</text>
-                    <text x="82" y="225">Routing Change</text>
-                    <text x="104" y="393">Detection Finding</text>
-                    <text x="126" y="474">Supporting Evidence</text>
-                  </g>
-                  <g font-size="18" text-anchor="end">
-                    <text x="720" y="131">1..* events per report</text>
-                    <text x="698" y="225">1..* per event</text>
-                    <text x="676" y="393">0..* per change</text>
-                    <text x="654" y="474">0..* per finding</text>
-                  </g>
-                  <g font-size="19">
-                    <text x="60" y="162">Event identifier, start time, end time</text>
-                    <text x="82" y="254">Observation time</text>
-                    <text x="104" y="423">Type of suspected anomaly</text>
-                    <text x="126" y="502">For example, a route origin validation result</text>
-                  </g>
-                  <g font-size="19" text-anchor="middle">
-                    <text x="236" y="296" font-weight="bold">Previous Route</text>
-                    <text x="544" y="296" font-weight="bold">New Route</text>
-                    <text x="236" y="326">Prefix and AS path</text>
-                    <text x="544" y="326">Prefix and AS path</text>
-                  </g>
-                </g>
-              </svg><a href="#section-4.1-2.1.1" class="pilcrow">¶</a>
-</div>
+          <div class="alignCenter art-ascii-art art-text artwork" id="section-4.1-2.1">
+<pre>
++-------------------------+             +-------------------------+
+|    Event Information    |&lt;---share----|     Routing Changes     |
+| Event ID, times, counts |             |   Time and route pair   |
++-------------------------+             +-------------------------+
+                                                     ^
+                                                     |
+                                                     | apply to
+                                                     |
++-------------------------+             +-------------------------+
+|   Supporting Evidence   |--explains--&gt;|   Detection Findings    |
+|    Checks and results   |             |  Suspected anomalies    |
++-------------------------+             +-------------------------+
+</pre>
 </div>
 <figcaption><a href="#figure-1" class="selfRef">Figure 1</a>:
-<a href="#name-information-model-for-bgp-r" class="selfRef">Information Model for BGP Routing Anomaly Reports</a>
+<a href="#name-information-in-a-bgp-routin" class="selfRef">Information in a BGP Routing Anomaly Report</a>
           </figcaption></figure>
 </div>
-<p id="section-4.1-3">In the figure, <code>1..*</code> means one or more and <code>0..*</code> means zero or
-more. The boxes show the scope of the information. An implementation
-can use nesting, references, or a table to preserve that scope.<a href="#section-4.1-3" class="pilcrow">¶</a></p>
-<p id="section-4.1-4">When a report is regrouped for display or translated into another
-representation, a reader needs to be able to recover the event, the
-ordered route pair, and the observation time for each change, as well
-as the findings and evidence that apply to it. For example, a table
-can state a common finding once if it identifies the rows to which
-that finding applies. <a href="#example" class="auto internal xref">Section 5</a> illustrates this convention.<a href="#section-4.1-4" class="pilcrow">¶</a></p>
+<p id="section-4.1-3">Routing changes in one event share the event information. A finding
+applies to a particular change. Supporting evidence explains that
+finding. These associations can be preserved by grouping the information
+in a report or by referring to it explicitly.<a href="#section-4.1-3" class="pilcrow">¶</a></p>
+<p id="section-4.1-4">For example, a recipient reviewing a suspected route leak can follow
+the finding to the affected route pair and examine the AS relationships
+that led to the finding. Other checks on the same route pair may
+support a different finding, as illustrated in <a href="#example" class="auto internal xref">Section 5</a>.<a href="#section-4.1-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="event">
@@ -1464,10 +1436,10 @@ that finding applies. <a href="#example" class="auto internal xref">Section 5</a
         <h3 id="name-event-information">
 <a href="#section-4.2" class="section-number selfRef">4.2. </a><a href="#name-event-information" class="section-name selfRef">Event Information</a>
         </h3>
-<p id="section-4.2-1">Event information lets a recipient refer to a group of observations
-and select the time interval to examine. The reporting system
-determines which changes belong together. Two systems can report
-overlapping observations under different event identifiers.<a href="#section-4.2-1" class="pilcrow">¶</a></p>
+<p id="section-4.2-1"><a href="#event-fields" class="auto internal xref">Table 1</a> describes the information shared by all changes in
+an event. In <a href="#event-fields" class="auto internal xref">Table 1</a> and <a href="#change-fields" class="auto internal xref">Table 2</a>, "Core" identifies
+the information that describes the event or change. "Optional"
+identifies details that the reporting system can omit.<a href="#section-4.2-1" class="pilcrow">¶</a></p>
 <span id="name-event-information-2"></span><div id="event-fields">
 <table class="center" id="table-1">
           <caption>
@@ -1477,35 +1449,46 @@ overlapping observations under different event identifiers.<a href="#section-4.2
 <thead>
             <tr>
               <th class="text-left" rowspan="1" colspan="1">Element</th>
-              <th class="text-left" rowspan="1" colspan="1">Meaning within the report</th>
+              <th class="text-left" rowspan="1" colspan="1">Description</th>
+              <th class="text-left" rowspan="1" colspan="1">Use</th>
             </tr>
           </thead>
           <tbody>
             <tr>
               <td class="text-left" rowspan="1" colspan="1">Event identifier</td>
-              <td class="text-left" rowspan="1" colspan="1">Identifies the event within this report.</td>
+              <td class="text-left" rowspan="1" colspan="1">Identifies the event within the report.</td>
+              <td class="text-left" rowspan="1" colspan="1">Core</td>
             </tr>
             <tr>
               <td class="text-left" rowspan="1" colspan="1">Start time</td>
-              <td class="text-left" rowspan="1" colspan="1">Earliest observation time among the changes in the event.</td>
+              <td class="text-left" rowspan="1" colspan="1">Earliest observation time in the event.</td>
+              <td class="text-left" rowspan="1" colspan="1">Core</td>
             </tr>
             <tr>
               <td class="text-left" rowspan="1" colspan="1">End time</td>
-              <td class="text-left" rowspan="1" colspan="1">Latest observation time among the changes in the event.</td>
+              <td class="text-left" rowspan="1" colspan="1">Latest observation time in the event.</td>
+              <td class="text-left" rowspan="1" colspan="1">Core</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">Prefix group count</td>
+              <td class="text-left" rowspan="1" colspan="1">Number of distinct prefix pairs.</td>
+              <td class="text-left" rowspan="1" colspan="1">Optional</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">Routing change count</td>
+              <td class="text-left" rowspan="1" colspan="1">Number of changes in the event.</td>
+              <td class="text-left" rowspan="1" colspan="1">Optional</td>
             </tr>
           </tbody>
         </table>
 </div>
-<p id="section-4.2-3">An event with a single observation has equal start and end times.
-The interval describes the observations included in the report.
-It gives no indication of when a service was disrupted or restored.
-A recipient comparing reports uses a common time basis and takes
-account of the precision of the reported times.<a href="#section-4.2-3" class="pilcrow">¶</a></p>
-<p id="section-4.2-4">An event summary can also give the number of routing changes and the
-number of distinct ordered pairs of previous and new prefixes. Each
-change contributes once to the first count, even if it has multiple
-findings. Repeated observations of the same prefix pair contribute
-once to the second count.<a href="#section-4.2-4" class="pilcrow">¶</a></p>
+<p id="section-4.2-3">The interval covers the reported observations. For an event with
+only one routing change, the start and end times are equal. The interval can differ from the duration
+of a service disruption.<a href="#section-4.2-3" class="pilcrow">¶</a></p>
+<p id="section-4.2-4">A prefix group consists of changes with the same previous prefix and
+the same new prefix. The order of the two prefixes matters. The
+counts can be derived from the changes. A change with two findings
+contributes only once to the routing change count.<a href="#section-4.2-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="changes">
@@ -1513,12 +1496,9 @@ once to the second count.<a href="#section-4.2-4" class="pilcrow">¶</a></p>
         <h3 id="name-routing-changes">
 <a href="#section-4.3" class="section-number selfRef">4.3. </a><a href="#name-routing-changes" class="section-name selfRef">Routing Changes</a>
         </h3>
-<p id="section-4.3-1">A routing change includes an observation time and two routes. The
-observation time is when the reporting system observed the new route
-for this comparison. The previous route supplies the point of
-comparison. Retaining both prefixes makes it possible to distinguish
-a change for a given prefix from the appearance of a more specific
-route within it.<a href="#section-4.3-1" class="pilcrow">¶</a></p>
+<p id="section-4.3-1">Each change has one observation time and a pair of routes, as shown
+in <a href="#change-fields" class="auto internal xref">Table 2</a>. The reporting system uses a route that it
+observed earlier as the reference for the comparison.<a href="#section-4.3-1" class="pilcrow">¶</a></p>
 <span id="name-information-for-each-routin"></span><div id="change-fields">
 <table class="center" id="table-2">
           <caption>
@@ -1528,40 +1508,52 @@ route within it.<a href="#section-4.3-1" class="pilcrow">¶</a></p>
 <thead>
             <tr>
               <th class="text-left" rowspan="1" colspan="1">Element</th>
-              <th class="text-left" rowspan="1" colspan="1">Information conveyed</th>
+              <th class="text-left" rowspan="1" colspan="1">Description</th>
+              <th class="text-left" rowspan="1" colspan="1">Use</th>
             </tr>
           </thead>
           <tbody>
             <tr>
               <td class="text-left" rowspan="1" colspan="1">Observation time</td>
-              <td class="text-left" rowspan="1" colspan="1">Time associated with this observation of the new route.</td>
+              <td class="text-left" rowspan="1" colspan="1">Time the new route was observed.</td>
+              <td class="text-left" rowspan="1" colspan="1">Core</td>
             </tr>
             <tr>
               <td class="text-left" rowspan="1" colspan="1">Previous route</td>
-              <td class="text-left" rowspan="1" colspan="1">Previous IP prefix, including prefix length, and complete AS path.</td>
+              <td class="text-left" rowspan="1" colspan="1">Earlier IP prefix and full AS path.</td>
+              <td class="text-left" rowspan="1" colspan="1">Core</td>
             </tr>
             <tr>
               <td class="text-left" rowspan="1" colspan="1">New route</td>
-              <td class="text-left" rowspan="1" colspan="1">New IP prefix, including prefix length, and complete AS path.</td>
+              <td class="text-left" rowspan="1" colspan="1">Newly observed IP prefix and full AS path.</td>
+              <td class="text-left" rowspan="1" colspan="1">Core</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">Path difference value</td>
+              <td class="text-left" rowspan="1" colspan="1">Measure of the difference between paths.</td>
+              <td class="text-left" rowspan="1" colspan="1">Optional</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">Candidate AS or prefix</td>
+              <td class="text-left" rowspan="1" colspan="1">An AS or prefix for further review.</td>
+              <td class="text-left" rowspan="1" colspan="1">Optional</td>
             </tr>
           </tbody>
         </table>
 </div>
-<p id="section-4.3-3">The AS path preserves segment types and boundaries, the order of
-AS numbers in sequences, and any repeated AS numbers. A comparison of origin ASes alone loses
-changes elsewhere in the path. The origin AS of a route is distinct
-from the BGP ORIGIN attribute.<a href="#section-4.3-3" class="pilcrow">¶</a></p>
-<p id="section-4.3-4">A more specific route can coexist with its covering route. In that
-case, the order of the pair indicates the comparison the system made.
-It does not imply withdrawal of the covering route.<a href="#section-4.3-4" class="pilcrow">¶</a></p>
-<p id="section-4.3-5">Reports can group changes by the ordered pair of prefixes. Changes
-within the group retain their individual observation times, paths,
-findings, and evidence.<a href="#section-4.3-5" class="pilcrow">¶</a></p>
-<p id="section-4.3-6">Two details are optional. A path difference value can describe the
-comparison. A candidate AS or prefix can guide further examination.
-The meaning and scale of a path difference value depend on the method
-that produced it. Values from different methods may be incomparable.
-A candidate for examination carries no attribution of responsibility.<a href="#section-4.3-6" class="pilcrow">¶</a></p>
+<p id="section-4.3-3">For example, a system that receives an update for a prefix can
+compare the announced route with the route previously held for
+that prefix. It reports the update's observation time once. The
+previous route supplies the comparison value. The report need
+not include the time at which that route was first seen.<a href="#section-4.3-3" class="pilcrow">¶</a></p>
+<p id="section-4.3-4">Each prefix includes its prefix length. The two prefixes can be
+identical, or the new prefix can be more specific than the previous
+one. In the latter case, the covering route can remain available.
+The AS path preserves segment boundaries, segment types, AS order
+within sequences, and repeated AS numbers.<a href="#section-4.3-4" class="pilcrow">¶</a></p>
+<p id="section-4.3-5">The scale of a path difference value depends on the method used to
+compute it. A candidate identifies where to investigate without
+assigning responsibility.<a href="#section-4.3-5" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="findings">
@@ -1569,24 +1561,24 @@ A candidate for examination carries no attribution of responsibility.<a href="#s
         <h3 id="name-detection-findings">
 <a href="#section-4.4" class="section-number selfRef">4.4. </a><a href="#name-detection-findings" class="section-name selfRef">Detection Findings</a>
         </h3>
-<p id="section-4.4-1">Each finding names a type of suspected anomaly for a particular
-routing change. A classification expresses the reporting system's
-assessment. Other systems can classify the same observation
-differently.<a href="#section-4.4-1" class="pilcrow">¶</a></p>
+<p id="section-4.4-1">Each finding identifies the suspected anomaly for a particular
+routing change. A change can have one finding, several findings,
+or none. A change without a finding can provide context for other
+changes in the event. The absence of a finding does not establish
+that a route is legitimate.<a href="#section-4.4-1" class="pilcrow">¶</a></p>
 <p id="section-4.4-2">Examples of findings include the following.<a href="#section-4.4-2" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-4.4-3.1">
             <p id="section-4.4-3.1.1">An anomalous origin AS change. The system considers the change
-from one origin AS to another unexpected for the prefixes involved.<a href="#section-4.4-3.1.1" class="pilcrow">¶</a></p>
+of origin unexpected for the prefix in question.<a href="#section-4.4-3.1.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-4.4-3.2">
-            <p id="section-4.4-3.2.1">A suspected route leak. The system considers the observed
-propagation of a route potentially inconsistent with its intended
-scope, as discussed in <span>[<a href="#RFC7908" class="cite xref">RFC7908</a>]</span>.<a href="#section-4.4-3.2.1" class="pilcrow">¶</a></p>
+            <p id="section-4.4-3.2.1">A suspected route leak. The observed propagation may have
+exceeded the intended scope of the route <span>[<a href="#RFC7908" class="cite xref">RFC7908</a>]</span>.<a href="#section-4.4-3.2.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-4.4-3.3">
-            <p id="section-4.4-3.3.1">Suspected AS path forgery. The system questions whether the AS
-path reflects the propagation of the route.<a href="#section-4.4-3.3.1" class="pilcrow">¶</a></p>
+            <p id="section-4.4-3.3.1">Suspected AS path forgery. The system questions whether the
+AS path reflects the propagation of the route.<a href="#section-4.4-3.3.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-4.4-3.4">
             <p id="section-4.4-3.4.1">A possible Route Origin Authorization (ROA) configuration error.
@@ -1594,13 +1586,8 @@ The system suspects that an authorization fails to reflect the
 intended origination of the prefix. <span>[<a href="#RFC9582" class="cite xref">RFC9582</a>]</span> describes ROAs.<a href="#section-4.4-3.4.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
-<p id="section-4.4-4">The list is illustrative. When two findings concern the same change,
-their evidence can differ. A report preserves each finding separately
-so that a recipient can review them independently.<a href="#section-4.4-4" class="pilcrow">¶</a></p>
-<p id="section-4.4-5">A routing change can be included without a finding. For example,
-it may provide context for another change in the event. An empty set
-of findings makes no assertion about whether the route is legitimate
-or whether a particular check was performed.<a href="#section-4.4-5" class="pilcrow">¶</a></p>
+<p id="section-4.4-4">These examples illustrate the meaning of a finding. Reporting
+systems can use different classifications and detection methods.<a href="#section-4.4-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="evidence">
@@ -1608,24 +1595,26 @@ or whether a particular check was performed.<a href="#section-4.4-5" class="pilc
         <h3 id="name-supporting-evidence">
 <a href="#section-4.5" class="section-number selfRef">4.5. </a><a href="#name-supporting-evidence" class="section-name selfRef">Supporting Evidence</a>
         </h3>
-<p id="section-4.5-1">An item of supporting evidence describes an observation or a check
-that contributed to a particular finding. It identifies what was
-examined and the result. Its meaning depends on whether it concerns
-the previous route, the new route, or their comparison. This scope
-can be clear from the description itself.<a href="#section-4.5-1" class="pilcrow">¶</a></p>
-<p id="section-4.5-2">A Resource Public Key Infrastructure (RPKI) route origin validation
-result concerns a prefix and its origin AS <span>[<a href="#RFC6811" class="cite xref">RFC6811</a>]</span> <span>[<a href="#RFC8481" class="cite xref">RFC8481</a>]</span>.
-For instance, Invalid for the new route says nothing about the
-validation state of the previous route. It also leaves open whether
-the route or an authorization was misconfigured.<a href="#section-4.5-2" class="pilcrow">¶</a></p>
-<p id="section-4.5-3">Other evidence can include an Internet Routing Registry (IRR) route
-object comparison, WHOIS registration information, inferred AS
-business relationships, or an AS adjacency missing from the system's
-routing history. An adjacency absent from one system's history may
-be visible to a system with different coverage.<a href="#section-4.5-3" class="pilcrow">¶</a></p>
-<p id="section-4.5-4">Evidence is optional for each finding. Its absence implies neither a
-successful nor a failed check. A report can present shared evidence
-once if it makes clear which findings the evidence supports.<a href="#section-4.5-4" class="pilcrow">¶</a></p>
+<p id="section-4.5-1">For each finding, a report can give the observations and checks
+that support it. Each item of evidence makes clear what was
+examined and what the system observed. Its scope can be the
+previous route, the new route, or a comparison of both routes.<a href="#section-4.5-1" class="pilcrow">¶</a></p>
+<p id="section-4.5-2">For example, a Resource Public Key Infrastructure (RPKI) route
+origin validation result concerns a prefix and its origin AS
+<span>[<a href="#RFC6811" class="cite xref">RFC6811</a>]</span> <span>[<a href="#RFC8481" class="cite xref">RFC8481</a>]</span>. An Invalid result for the new route
+says nothing about the state of the previous route. A comparison
+of the organizations associated with the two origins concerns
+both routes.<a href="#section-4.5-2" class="pilcrow">¶</a></p>
+<p id="section-4.5-3">Other examples include a check against an Internet Routing Registry
+(IRR) route object, WHOIS registration information, inferred AS
+relationships, and a comparison with previously observed paths.
+For example, a report might indicate that an AS adjacency in the
+new path has not appeared in the reporting system's routing history.
+A second system with different coverage may have observed that
+adjacency before.<a href="#section-4.5-3" class="pilcrow">¶</a></p>
+<p id="section-4.5-4">A report can present evidence shared by several findings once if
+the recipient can identify which findings it supports. Omitted
+evidence implies neither a successful nor a failed check.<a href="#section-4.5-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
@@ -1635,66 +1624,67 @@ once if it makes clear which findings the evidence supports.<a href="#section-4.
       <h2 id="name-example-of-a-bgp-routing-an">
 <a href="#section-5" class="section-number selfRef">5. </a><a href="#name-example-of-a-bgp-routing-an" class="section-name selfRef">Example of a BGP Routing Anomaly Report</a>
       </h2>
-<p id="section-5-1">This example uses the model in <a href="#model" class="auto internal xref">Section 4</a> to describe a change in
-the origin AS of a prefix. All values are illustrative. The prefix
-and AS numbers come from the documentation ranges in <span>[<a href="#RFC5737" class="cite xref">RFC5737</a>]</span>
-and <span>[<a href="#RFC5398" class="cite xref">RFC5398</a>]</span>, respectively.<a href="#section-5-1" class="pilcrow">¶</a></p>
-<p id="section-5-2"><strong>Event information.</strong> Event 1 covers two changes for one prefix. The
-observation interval starts at
-2024-04-15T10:00:00Z and ends at 2024-04-15T10:00:30Z. The timestamps
-use the format in <span>[<a href="#RFC3339" class="cite xref">RFC3339</a>]</span>.<a href="#section-5-2" class="pilcrow">¶</a></p>
-<p id="section-5-3"><strong>Routing changes.</strong> The previous and new prefixes are both
-203.0.113.0/24 in each row of <a href="#example-paths" class="auto internal xref">Table 3</a>. Times are in UTC on
-15 April 2024. Each path consists of a single AS sequence, with the
-origin AS on the right.<a href="#section-5-3" class="pilcrow">¶</a></p>
-<span id="name-routing-changes-for-2030113"></span><div id="example-paths">
+<p id="section-5-1">This example shows how two findings about one routing change can
+be reviewed independently. The prefix and AS numbers are drawn
+from the documentation ranges in <span>[<a href="#RFC5737" class="cite xref">RFC5737</a>]</span> and <span>[<a href="#RFC5398" class="cite xref">RFC5398</a>]</span>.
+All values and AS relationships are illustrative.<a href="#section-5-1" class="pilcrow">¶</a></p>
+<p id="section-5-2"><strong>Event information.</strong> Event 1 contains one routing change for
+203.0.113.0/24. Its start and end times coincide with the
+observation time of the change.<a href="#section-5-2" class="pilcrow">¶</a></p>
+<p id="section-5-3"><strong>Routing change.</strong> At 2024-04-15T10:00:00Z, the reporting system
+observed a new route to the same prefix and compared it with the
+route it had previously stored. The timestamp uses the format in
+<span>[<a href="#RFC3339" class="cite xref">RFC3339</a>]</span>.<a href="#section-5-3" class="pilcrow">¶</a></p>
+<span class="break"></span><dl class="dlParallel" id="section-5-4">
+        <dt id="section-5-4.1">Previous AS path:</dt>
+        <dd style="margin-left: 1.5em" id="section-5-4.2">
+          <p id="section-5-4.2.1"><code>64496 64497 64498</code><a href="#section-5-4.2.1" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+<dt id="section-5-4.3">New AS path:</dt>
+        <dd style="margin-left: 1.5em" id="section-5-4.4">
+          <p id="section-5-4.4.1"><code>64496 64497 64500 64499</code><a href="#section-5-4.4.1" class="pilcrow">¶</a></p>
+</dd>
+      <dd class="break"></dd>
+</dl>
+<p id="section-5-5">The timestamp belongs to the new observation. The rightmost AS
+in each sequence is the origin AS. To follow the propagation of
+the announcement from its origin, read each path from right to left.<a href="#section-5-5" class="pilcrow">¶</a></p>
+<p id="section-5-6"><strong>Detection findings and supporting evidence.</strong> Each row in
+<a href="#example-findings" class="auto internal xref">Table 3</a> gives a separate finding for this change
+and the evidence supporting it.<a href="#section-5-6" class="pilcrow">¶</a></p>
+<span id="name-two-findings-for-one-routin"></span><div id="example-findings">
 <table class="center" id="table-3">
         <caption>
 <a href="#table-3" class="selfRef">Table 3</a>:
-<a href="#name-routing-changes-for-2030113" class="selfRef">Routing Changes for 203.0.113.0/24</a>
+<a href="#name-two-findings-for-one-routin" class="selfRef">Two Findings for One Routing Change</a>
         </caption>
 <thead>
           <tr>
-            <th class="text-left" rowspan="1" colspan="1">Time (UTC)</th>
-            <th class="text-left" rowspan="1" colspan="1">Previous AS path</th>
-            <th class="text-left" rowspan="1" colspan="1">New AS path</th>
+            <th class="text-left" rowspan="1" colspan="1">Detection finding</th>
+            <th class="text-left" rowspan="1" colspan="1">What was checked</th>
+            <th class="text-left" rowspan="1" colspan="1">Supporting evidence</th>
           </tr>
         </thead>
         <tbody>
           <tr>
-            <td class="text-left" rowspan="1" colspan="1">10:00:00</td>
-            <td class="text-left" rowspan="1" colspan="1">64496 64497 64498</td>
-            <td class="text-left" rowspan="1" colspan="1">64496 64497 64499</td>
+            <td class="text-left" rowspan="1" colspan="1">Anomalous origin AS change</td>
+            <td class="text-left" rowspan="1" colspan="1">Previous and new origins</td>
+            <td class="text-left" rowspan="1" colspan="1">The origin ASes belong to different organizations. For this prefix, origin validation returned Valid for AS64498 and Invalid for AS64499.</td>
           </tr>
           <tr>
-            <td class="text-left" rowspan="1" colspan="1">10:00:30</td>
-            <td class="text-left" rowspan="1" colspan="1">64500 64497 64498</td>
-            <td class="text-left" rowspan="1" colspan="1">64500 64497 64499</td>
+            <td class="text-left" rowspan="1" colspan="1">Suspected route leak</td>
+            <td class="text-left" rowspan="1" colspan="1">New AS path</td>
+            <td class="text-left" rowspan="1" colspan="1">AS64500 appears to have learned the route from one provider (AS64499) and advertised it to another (AS64497).</td>
           </tr>
         </tbody>
       </table>
 </div>
-<p id="section-5-5"><strong>Detection findings.</strong> For each of the two changes, the reporting
-system identifies an anomalous origin AS change from AS64498 to
-AS64499.<a href="#section-5-5" class="pilcrow">¶</a></p>
-<p id="section-5-6"><strong>Supporting evidence.</strong> The following evidence applies to the
-finding for each row.<a href="#section-5-6" class="pilcrow">¶</a></p>
-<ul class="normal">
-<li class="normal" id="section-5-7.1">
-          <p id="section-5-7.1.1">The reporting system associates AS64498 and AS64499 with different
-organizations.<a href="#section-5-7.1.1" class="pilcrow">¶</a></p>
-</li>
-        <li class="normal" id="section-5-7.2">
-          <p id="section-5-7.2.1">Route origin validation for the new route (203.0.113.0/24,
-AS64499) returns Invalid.<a href="#section-5-7.2.1" class="pilcrow">¶</a></p>
-</li>
-        <li class="normal" id="section-5-7.3">
-          <p id="section-5-7.3.1">The origin AS in the IRR route object examined for 203.0.113.0/24
-differs from AS64499.<a href="#section-5-7.3.1" class="pilcrow">¶</a></p>
-</li>
-      </ul>
-<p id="section-5-8">Both observations retain their own paths and times. A recipient can
-review the common finding against either pair of routes.<a href="#section-5-8" class="pilcrow">¶</a></p>
+<p id="section-5-8">The first finding concerns who originated the route. The second
+depends on the inference that AS64499 and AS64497 both provide
+transit to AS64500, as in <span><a href="https://rfc-editor.org/rfc/rfc7908#section-3.1" class="relref">Section 3.1</a> of [<a href="#RFC7908" class="cite xref">RFC7908</a>]</span>. If that
+inference is incorrect, the reason for suspecting a leak falls
+away. The origin validation results remain unchanged.<a href="#section-5-8" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="security">
@@ -1741,9 +1731,17 @@ unauthorized disclosure and modification.<a href="#section-6-3" class="pilcrow">
 <a href="#section-8.1" class="section-number selfRef">8.1. </a><a href="#name-normative-references" class="section-name selfRef">Normative References</a>
         </h3>
 <dl class="references">
+<dt id="RFC2119">[RFC2119]</dt>
+        <dd>
+<span class="refAuthor">Bradner, S.</span>, <span class="refTitle">"Key words for use in RFCs to Indicate Requirement Levels"</span>, <span class="seriesInfo">BCP 14</span>, <span class="seriesInfo">RFC 2119</span>, <span class="seriesInfo">DOI 10.17487/RFC2119</span>, <time datetime="1997-03" class="refDate">March 1997</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc2119">https://www.rfc-editor.org/rfc/rfc2119</a>&gt;</span>. </dd>
+<dd class="break"></dd>
 <dt id="RFC4271">[RFC4271]</dt>
-      <dd>
+        <dd>
 <span class="refAuthor">Rekhter, Y., Ed.</span>, <span class="refAuthor">Li, T., Ed.</span>, and <span class="refAuthor">S. Hares, Ed.</span>, <span class="refTitle">"A Border Gateway Protocol 4 (BGP-4)"</span>, <span class="seriesInfo">RFC 4271</span>, <span class="seriesInfo">DOI 10.17487/RFC4271</span>, <time datetime="2006-01" class="refDate">January 2006</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc4271">https://www.rfc-editor.org/rfc/rfc4271</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC8174">[RFC8174]</dt>
+      <dd>
+<span class="refAuthor">Leiba, B.</span>, <span class="refTitle">"Ambiguity of Uppercase vs Lowercase in RFC 2119 Key Words"</span>, <span class="seriesInfo">BCP 14</span>, <span class="seriesInfo">RFC 8174</span>, <span class="seriesInfo">DOI 10.17487/RFC8174</span>, <time datetime="2017-05" class="refDate">May 2017</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc8174">https://www.rfc-editor.org/rfc/rfc8174</a>&gt;</span>. </dd>
 <dd class="break"></dd>
 </dl>
 </section>
@@ -1819,8 +1817,18 @@ unauthorized disclosure and modification.<a href="#section-6-3" class="pilcrow">
 </div>
 </section>
 </div>
-<div id="authors-addresses">
+<div id="acknowledgments">
 <section id="appendix-A">
+      <h2 id="name-acknowledgments">
+<a href="#name-acknowledgments" class="section-name selfRef">Acknowledgments</a>
+      </h2>
+<p id="appendix-A-1">The authors thank the contributors to <span>[<a href="#NMOP-ARCH" class="cite xref">NMOP-ARCH</a>]</span>, <span>[<a href="#NMOP-LIFE" class="cite xref">NMOP-LIFE</a>]</span>,
+and <span>[<a href="#NMOP-SEM" class="cite xref">NMOP-SEM</a>]</span> for their work on network anomaly detection and
+management.<a href="#appendix-A-1" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="authors-addresses">
+<section id="appendix-B">
       <h2 id="name-authors-addresses">
 <a href="#name-authors-addresses" class="section-name selfRef">Authors' Addresses</a>
       </h2>
