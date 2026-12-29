@@ -1218,30 +1218,27 @@ it, independently of the detection method or report format.<a href="#section-abs
             </ul>
 </li>
           <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.5">
-            <p id="section-toc.1-1.5.1"><a href="#section-5" class="auto internal xref">5</a>.  <a href="#name-example-of-a-bgp-routing-an" class="internal xref">Example of a BGP Routing Anomaly Report</a></p>
+            <p id="section-toc.1-1.5.1"><a href="#section-5" class="auto internal xref">5</a>.  <a href="#name-security-considerations" class="internal xref">Security Considerations</a></p>
 </li>
           <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.6">
-            <p id="section-toc.1-1.6.1"><a href="#section-6" class="auto internal xref">6</a>.  <a href="#name-security-considerations" class="internal xref">Security Considerations</a></p>
+            <p id="section-toc.1-1.6.1"><a href="#section-6" class="auto internal xref">6</a>.  <a href="#name-iana-considerations" class="internal xref">IANA Considerations</a></p>
 </li>
           <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.7">
-            <p id="section-toc.1-1.7.1"><a href="#section-7" class="auto internal xref">7</a>.  <a href="#name-iana-considerations" class="internal xref">IANA Considerations</a></p>
-</li>
-          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.8">
-            <p id="section-toc.1-1.8.1"><a href="#section-8" class="auto internal xref">8</a>.  <a href="#name-references" class="internal xref">References</a></p>
+            <p id="section-toc.1-1.7.1"><a href="#section-7" class="auto internal xref">7</a>.  <a href="#name-references" class="internal xref">References</a></p>
 <ul class="compact toc ulBare ulEmpty">
-<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.8.2.1">
-                <p id="section-toc.1-1.8.2.1.1"><a href="#section-8.1" class="auto internal xref">8.1</a>.  <a href="#name-normative-references" class="internal xref">Normative References</a></p>
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.7.2.1">
+                <p id="section-toc.1-1.7.2.1.1"><a href="#section-7.1" class="auto internal xref">7.1</a>.  <a href="#name-normative-references" class="internal xref">Normative References</a></p>
 </li>
-              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.8.2.2">
-                <p id="section-toc.1-1.8.2.2.1"><a href="#section-8.2" class="auto internal xref">8.2</a>.  <a href="#name-informative-references" class="internal xref">Informative References</a></p>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.7.2.2">
+                <p id="section-toc.1-1.7.2.2.1"><a href="#section-7.2" class="auto internal xref">7.2</a>.  <a href="#name-informative-references" class="internal xref">Informative References</a></p>
 </li>
             </ul>
 </li>
-          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.9">
-            <p id="section-toc.1-1.9.1"><a href="#appendix-A" class="auto internal xref"></a><a href="#name-acknowledgments" class="internal xref">Acknowledgments</a></p>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.8">
+            <p id="section-toc.1-1.8.1"><a href="#appendix-A" class="auto internal xref"></a><a href="#name-acknowledgments" class="internal xref">Acknowledgments</a></p>
 </li>
-          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.10">
-            <p id="section-toc.1-1.10.1"><a href="#appendix-B" class="auto internal xref"></a><a href="#name-authors-addresses" class="internal xref">Authors' Addresses</a></p>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.9">
+            <p id="section-toc.1-1.9.1"><a href="#appendix-B" class="auto internal xref"></a><a href="#name-authors-addresses" class="internal xref">Authors' Addresses</a></p>
 </li>
         </ul>
 </nav>
@@ -1262,17 +1259,18 @@ grouping the information can make it hard to compare their findings.<a href="#se
         <h3 id="name-motivation">
 <a href="#section-1.1" class="section-number selfRef">1.1. </a><a href="#name-motivation" class="section-name selfRef">Motivation</a>
         </h3>
-<p id="section-1.1-1">Suppose a report lists a change of origin autonomous system (AS)
-and a suspected route leak for the same prefix. It also lists a
-route origin validation result and a sequence of inferred AS
-relationships. An operator reviewing the report needs to know
-whether the two findings concern the same routing change, which
-route was validated, and which part of the AS path prompted the
-leak finding.<a href="#section-1.1-1" class="pilcrow">¶</a></p>
-<p id="section-1.1-2">A report that preserves these associations lets the operator review
-the two findings independently. It also lets the operator determine
-whether two reports differ in the routes observed, the checks performed,
-or the interpretation of the results.<a href="#section-1.1-2" class="pilcrow">¶</a></p>
+<p id="section-1.1-1">The route to a prefix can change several times during an
+observation interval. A finding associated only with the prefix
+leaves the operator to determine which change prompted it. Even
+when the change is clear, the operator needs to know which route
+each check examined. For example, a check on the origin autonomous
+system (AS) may concern the previous route or the new route.<a href="#section-1.1-1" class="pilcrow">¶</a></p>
+<p id="section-1.1-2">A single change can also give rise to several findings. If a report
+lists all the evidence for the event together, the recipient may
+have to infer which checks support each finding. Preserving these
+associations lets operators review findings independently and
+determine whether differences between reports arise from the routes
+observed, the checks performed, or the interpretation of the results.<a href="#section-1.1-2" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="scope">
@@ -1308,38 +1306,32 @@ appear in all capitals, as shown here.<a href="#section-2-1" class="pilcrow">¶<
 The term anomaly is used as in <span>[<a href="#RFC9940" class="cite xref">RFC9940</a>]</span>. The following terms
 are defined for use in this document.<a href="#section-2-2" class="pilcrow">¶</a></p>
 <span class="break"></span><dl class="dlParallel" id="section-2-3">
-        <dt id="section-2-3.1">BGP routing anomaly report:</dt>
+        <dt id="section-2-3.1">Anomaly event:</dt>
         <dd style="margin-left: 1.5em" id="section-2-3.2">
-          <p id="section-2-3.2.1">Information about one or more suspected BGP routing anomalies,
-organized by anomaly event for review by a recipient.<a href="#section-2-3.2.1" class="pilcrow">¶</a></p>
-</dd>
-        <dd class="break"></dd>
-<dt id="section-2-3.3">Anomaly event:</dt>
-        <dd style="margin-left: 1.5em" id="section-2-3.4">
-          <p id="section-2-3.4.1">A set of routing changes that a reporting system groups together
+          <p id="section-2-3.2.1">A set of routing changes that a reporting system groups together
 for review. This grouping can span multiple observation times.
 It is distinct from the instantaneous Event in <span>[<a href="#RFC9940" class="cite xref">RFC9940</a>]</span> and
-does not imply that the changes share a cause.<a href="#section-2-3.4.1" class="pilcrow">¶</a></p>
+does not imply that the changes share a cause.<a href="#section-2-3.2.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
-<dt id="section-2-3.5">Routing change:</dt>
-        <dd style="margin-left: 1.5em" id="section-2-3.6">
-          <p id="section-2-3.6.1">A comparison of a newly observed route with a previously observed
+<dt id="section-2-3.3">Routing change:</dt>
+        <dd style="margin-left: 1.5em" id="section-2-3.4">
+          <p id="section-2-3.4.1">A comparison of a newly observed route with a previously observed
 route used as its reference. The observation time of the change
-is the time at which the new route was observed.<a href="#section-2-3.6.1" class="pilcrow">¶</a></p>
+is the time at which the new route was observed.<a href="#section-2-3.4.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
-<dt id="section-2-3.7">Detection finding:</dt>
+<dt id="section-2-3.5">Detection finding:</dt>
+        <dd style="margin-left: 1.5em" id="section-2-3.6">
+          <p id="section-2-3.6.1">An assessment that a particular routing change exhibits a
+suspected type of anomaly.<a href="#section-2-3.6.1" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+<dt id="section-2-3.7">Supporting evidence:</dt>
         <dd style="margin-left: 1.5em" id="section-2-3.8">
-          <p id="section-2-3.8.1">An assessment that a particular routing change exhibits a
-suspected type of anomaly.<a href="#section-2-3.8.1" class="pilcrow">¶</a></p>
-</dd>
-        <dd class="break"></dd>
-<dt id="section-2-3.9">Supporting evidence:</dt>
-        <dd style="margin-left: 1.5em" id="section-2-3.10">
-          <p id="section-2-3.10.1">An observation or check result that helps explain a particular
+          <p id="section-2-3.8.1">An observation or check result that helps explain a particular
 finding. It can concern the previous route, the new route, or
-the comparison between them.<a href="#section-2-3.10.1" class="pilcrow">¶</a></p>
+the comparison between them.<a href="#section-2-3.8.1" class="pilcrow">¶</a></p>
 </dd>
       <dd class="break"></dd>
 </dl>
@@ -1396,9 +1388,11 @@ obtained from other sources.<a href="#section-3.2-1" class="pilcrow">¶</a></p>
         <h3 id="name-model-overview">
 <a href="#section-4.1" class="section-number selfRef">4.1. </a><a href="#name-model-overview" class="section-name selfRef">Model Overview</a>
         </h3>
-<p id="section-4.1-1">A report describes an anomaly event in terms of four kinds of
-information. The arrows in <a href="#report-model" class="auto internal xref">Figure 1</a> show how these relate
-within the event.<a href="#section-4.1-1" class="pilcrow">¶</a></p>
+<p id="section-4.1-1">A BGP routing anomaly report describes one or more anomaly events.
+For each event, the model describes event information, routing
+changes, detection findings, and supporting evidence.
+<a href="#report-model" class="auto internal xref">Figure 1</a> shows how these four categories of information
+relate within an event.<a href="#section-4.1-1" class="pilcrow">¶</a></p>
 <span id="name-relationships-within-a-bgp-"></span><div id="report-model">
 <figure id="figure-1">
           <div class="alignCenter art-ascii-art art-text artwork" id="section-4.1-2.1">
@@ -1424,10 +1418,11 @@ Each detection finding concerns a particular routing change.
 Supporting evidence explains why the system reported that finding.
 A report can preserve these associations by grouping related
 information or by using explicit references.<a href="#section-4.1-3" class="pilcrow">¶</a></p>
-<p id="section-4.1-4">For example, a recipient reviewing a suspected route leak can follow
-the finding to the affected route pair and examine the AS relationships
-that led to the finding. Other checks on the same route pair may
-support a different finding, as illustrated in <a href="#example" class="auto internal xref">Section 5</a>.<a href="#section-4.1-4" class="pilcrow">¶</a></p>
+<p id="section-4.1-4">A recipient can start with a finding, identify the pair of routes
+it concerns, and examine the evidence for that finding. Conversely,
+a recipient comparing the two routes can identify all findings
+about that change, even if the event includes other changes for the
+same prefix.<a href="#section-4.1-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="event">
@@ -1486,8 +1481,8 @@ the duration of a service disruption. For a single change, the
 start and end times are equal.<a href="#section-4.2-3" class="pilcrow">¶</a></p>
 <p id="section-4.2-4">A prefix group consists of changes with the same previous prefix and
 the same new prefix. The order of the two prefixes matters. The
-counts can be derived from the changes. A change with two findings
-contributes only once to the routing change count.<a href="#section-4.2-4" class="pilcrow">¶</a></p>
+counts can be derived from the changes. Each change counts once,
+regardless of the number of findings associated with it.<a href="#section-4.2-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="changes">
@@ -1515,27 +1510,27 @@ also lists two optional results of analyzing that pair of routes.<a href="#secti
             <tr>
               <td class="text-left" rowspan="1" colspan="1">Observation time</td>
               <td class="text-left" rowspan="1" colspan="1">Time the new route was observed.</td>
-              <td class="text-left" rowspan="1" colspan="1">Core observation</td>
+              <td class="text-left" rowspan="1" colspan="1">Core</td>
             </tr>
             <tr>
               <td class="text-left" rowspan="1" colspan="1">Previous route</td>
               <td class="text-left" rowspan="1" colspan="1">Earlier IP prefix and full AS path.</td>
-              <td class="text-left" rowspan="1" colspan="1">Core observation</td>
+              <td class="text-left" rowspan="1" colspan="1">Core</td>
             </tr>
             <tr>
               <td class="text-left" rowspan="1" colspan="1">New route</td>
               <td class="text-left" rowspan="1" colspan="1">New IP prefix and full AS path.</td>
-              <td class="text-left" rowspan="1" colspan="1">Core observation</td>
+              <td class="text-left" rowspan="1" colspan="1">Core</td>
             </tr>
             <tr>
               <td class="text-left" rowspan="1" colspan="1">Path difference value</td>
               <td class="text-left" rowspan="1" colspan="1">Measure of how the two paths differ.</td>
-              <td class="text-left" rowspan="1" colspan="1">Optional analysis</td>
+              <td class="text-left" rowspan="1" colspan="1">Optional</td>
             </tr>
             <tr>
               <td class="text-left" rowspan="1" colspan="1">Candidate AS or prefix</td>
               <td class="text-left" rowspan="1" colspan="1">An AS or prefix for further review.</td>
-              <td class="text-left" rowspan="1" colspan="1">Optional analysis</td>
+              <td class="text-left" rowspan="1" colspan="1">Optional</td>
             </tr>
           </tbody>
         </table>
@@ -1602,135 +1597,66 @@ examined and what the system observed. Its scope can be the
 previous route, the new route, or a comparison of both routes.<a href="#section-4.5-1" class="pilcrow">¶</a></p>
 <p id="section-4.5-2">For example, a Resource Public Key Infrastructure (RPKI) route
 origin validation result concerns a prefix and its origin AS
-<span>[<a href="#RFC6811" class="cite xref">RFC6811</a>]</span> <span>[<a href="#RFC8481" class="cite xref">RFC8481</a>]</span>. An Invalid result for the new route
-says nothing about the state of the previous route. A comparison
-of the organizations associated with the two origins concerns
-both routes.<a href="#section-4.5-2" class="pilcrow">¶</a></p>
-<p id="section-4.5-3">Other examples include a check against an Internet Routing Registry
-(IRR) route object, WHOIS registration information, inferred AS
-relationships, and a comparison with previously observed paths.
-For example, a report might indicate that an AS adjacency in the
-new path has not appeared in the reporting system's routing history.
-A second system with different coverage may have observed that
-adjacency before.<a href="#section-4.5-3" class="pilcrow">¶</a></p>
-<p id="section-4.5-4">A report can present evidence shared by several findings once if
+<span>[<a href="#RFC6811" class="cite xref">RFC6811</a>]</span> <span>[<a href="#RFC8481" class="cite xref">RFC8481</a>]</span>. When the origin changes, the report
+indicates which origin was validated. A comparison of the
+organizations associated with the two origins concerns both routes.<a href="#section-4.5-2" class="pilcrow">¶</a></p>
+<p id="section-4.5-3">Other evidence can include checks against Internet Routing Registry
+(IRR) route objects, WHOIS registration information, inferred AS
+relationships, and comparisons with previously observed paths.
+For a suspected route leak, identifying the sequence of AS
+relationships in question lets a recipient review the relevant
+part of the path.<a href="#section-4.5-3" class="pilcrow">¶</a></p>
+<p id="section-4.5-4">The interpretation of a check can depend on the reporting system's
+coverage. For example, an AS adjacency that is new to one system
+may already appear in another system's routing history.<a href="#section-4.5-4" class="pilcrow">¶</a></p>
+<p id="section-4.5-5">A report can present evidence shared by several findings once if
 the recipient can identify which findings it supports. Omitted
-evidence implies neither a successful nor a failed check.<a href="#section-4.5-4" class="pilcrow">¶</a></p>
+evidence implies neither a successful nor a failed check.<a href="#section-4.5-5" class="pilcrow">¶</a></p>
 </section>
 </div>
-</section>
-</div>
-<div id="example">
-<section id="section-5">
-      <h2 id="name-example-of-a-bgp-routing-an">
-<a href="#section-5" class="section-number selfRef">5. </a><a href="#name-example-of-a-bgp-routing-an" class="section-name selfRef">Example of a BGP Routing Anomaly Report</a>
-      </h2>
-<p id="section-5-1">This fictional example illustrates two findings for one routing
-change. The prefix and AS numbers come from the documentation
-ranges in <span>[<a href="#RFC5737" class="cite xref">RFC5737</a>]</span> and <span>[<a href="#RFC5398" class="cite xref">RFC5398</a>]</span>. The time, routes, organizational
-affiliations, AS relationships, and validation results are invented
-for this example.<a href="#section-5-1" class="pilcrow">¶</a></p>
-<p id="section-5-2"><strong>Event information.</strong> Event 1 contains one routing change for
-203.0.113.0/24. Its start and end times coincide with the
-observation time of the change.<a href="#section-5-2" class="pilcrow">¶</a></p>
-<p id="section-5-3"><strong>Routing change.</strong> At 2024-04-15T10:00:00Z, the reporting system
-observed a new route to the same prefix and compared it with the
-route it had previously stored. The timestamp uses the format in
-<span>[<a href="#RFC3339" class="cite xref">RFC3339</a>]</span>.<a href="#section-5-3" class="pilcrow">¶</a></p>
-<span class="break"></span><dl class="dlParallel" id="section-5-4">
-        <dt id="section-5-4.1">Previous AS path:</dt>
-        <dd style="margin-left: 1.5em" id="section-5-4.2">
-          <p id="section-5-4.2.1"><code>64496 64497 64498</code><a href="#section-5-4.2.1" class="pilcrow">¶</a></p>
-</dd>
-        <dd class="break"></dd>
-<dt id="section-5-4.3">New AS path:</dt>
-        <dd style="margin-left: 1.5em" id="section-5-4.4">
-          <p id="section-5-4.4.1"><code>64496 64497 64500 64499</code><a href="#section-5-4.4.1" class="pilcrow">¶</a></p>
-</dd>
-      <dd class="break"></dd>
-</dl>
-<p id="section-5-5">The timestamp belongs to the new observation. The rightmost AS
-in each sequence is the origin AS. To follow the propagation of
-the announcement from its origin, read each path from right to left.<a href="#section-5-5" class="pilcrow">¶</a></p>
-<p id="section-5-6"><strong>Detection findings and supporting evidence.</strong> Each row in
-<a href="#example-findings" class="auto internal xref">Table 3</a> gives a separate finding for this change
-and the evidence supporting it.<a href="#section-5-6" class="pilcrow">¶</a></p>
-<span id="name-two-findings-for-one-routin"></span><div id="example-findings">
-<table class="center" id="table-3">
-        <caption>
-<a href="#table-3" class="selfRef">Table 3</a>:
-<a href="#name-two-findings-for-one-routin" class="selfRef">Two Findings for One Routing Change</a>
-        </caption>
-<thead>
-          <tr>
-            <th class="text-left" rowspan="1" colspan="1">Detection finding</th>
-            <th class="text-left" rowspan="1" colspan="1">What was checked</th>
-            <th class="text-left" rowspan="1" colspan="1">Supporting evidence</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td class="text-left" rowspan="1" colspan="1">Anomalous origin AS change</td>
-            <td class="text-left" rowspan="1" colspan="1">Previous and new origins</td>
-            <td class="text-left" rowspan="1" colspan="1">The origin ASes belong to different organizations. For this prefix, origin validation returned Valid for AS64498 and Invalid for AS64499.</td>
-          </tr>
-          <tr>
-            <td class="text-left" rowspan="1" colspan="1">Suspected route leak</td>
-            <td class="text-left" rowspan="1" colspan="1">New AS path</td>
-            <td class="text-left" rowspan="1" colspan="1">AS64500 appears to have learned the route from one provider (AS64499) and advertised it to another (AS64497).</td>
-          </tr>
-        </tbody>
-      </table>
-</div>
-<p id="section-5-8">The first finding concerns who originated the route. The second
-depends on the inference that AS64499 and AS64497 both provide
-transit to AS64500, as in <span><a href="https://rfc-editor.org/rfc/rfc7908#section-3.1" class="relref">Section 3.1</a> of [<a href="#RFC7908" class="cite xref">RFC7908</a>]</span>. If that
-inference is incorrect, the reason for suspecting a leak falls
-away. The origin validation results remain unchanged.<a href="#section-5-8" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="security">
-<section id="section-6">
+<section id="section-5">
       <h2 id="name-security-considerations">
-<a href="#section-6" class="section-number selfRef">6. </a><a href="#name-security-considerations" class="section-name selfRef">Security Considerations</a>
+<a href="#section-5" class="section-number selfRef">5. </a><a href="#name-security-considerations" class="section-name selfRef">Security Considerations</a>
       </h2>
-<p id="section-6-1">A routing anomaly report can influence operational decisions.
-A forged report, a stale observation, or evidence associated with
-the wrong route could lead an operator to filter legitimate routes.
-Recipients should verify the source and integrity of a report,
-check the observation interval, and corroborate findings before
-changing routing policy. Authentication of a sender alone cannot
-establish the accuracy of its findings.<a href="#section-6-1" class="pilcrow">¶</a></p>
-<p id="section-6-2">AS paths, exact observation times, and details of validation checks
-can reveal routing relationships, monitoring coverage, or internal
-policy. In combination, they may identify a network even after its
-AS number has been replaced. Operators sharing reports across
-administrative boundaries should restrict access to the intended
-recipients and disclose only the detail needed for review. If a
-report is redacted, the remaining evidence should still be associated
-with the correct routes and findings.<a href="#section-6-2" class="pilcrow">¶</a></p>
-<p id="section-6-3">The exchange mechanism is responsible for protecting reports in
-transit. Implementations storing reports should protect them against
-unauthorized disclosure and modification.<a href="#section-6-3" class="pilcrow">¶</a></p>
+<p id="section-5-1">Associating evidence with the wrong route or finding can lead an
+operator to filter a legitimate route. For example, after a change
+of origin AS, a recipient might mistakenly apply a validation result
+for the previous route to the new route. Forged or outdated
+information can lead to similar errors. Before changing routing
+policy, operators should verify the source and integrity of the
+information, check the observation interval, and corroborate the
+finding against the relevant routing data.<a href="#section-5-1" class="pilcrow">¶</a></p>
+<p id="section-5-2">AS paths, precise observation times, and details of validation
+checks can reveal routing relationships, monitoring coverage, or
+internal policies. Systems that exchange or store this information
+should protect it against unauthorized disclosure and modification.
+Operators sharing information across administrative boundaries
+should limit access to the intended recipients and disclose only
+the details needed for review. When redacting information, they
+should preserve the associations between the remaining evidence,
+findings, and routing changes.<a href="#section-5-2" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="iana">
-<section id="section-7">
+<section id="section-6">
       <h2 id="name-iana-considerations">
-<a href="#section-7" class="section-number selfRef">7. </a><a href="#name-iana-considerations" class="section-name selfRef">IANA Considerations</a>
+<a href="#section-6" class="section-number selfRef">6. </a><a href="#name-iana-considerations" class="section-name selfRef">IANA Considerations</a>
       </h2>
-<p id="section-7-1">This document has no IANA actions.<a href="#section-7-1" class="pilcrow">¶</a></p>
+<p id="section-6-1">This document has no IANA actions.<a href="#section-6-1" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="sec-combined-references">
-<section id="section-8">
+<section id="section-7">
       <h2 id="name-references">
-<a href="#section-8" class="section-number selfRef">8. </a><a href="#name-references" class="section-name selfRef">References</a>
+<a href="#section-7" class="section-number selfRef">7. </a><a href="#name-references" class="section-name selfRef">References</a>
       </h2>
 <div id="sec-normative-references">
-<section id="section-8.1">
+<section id="section-7.1">
         <h3 id="name-normative-references">
-<a href="#section-8.1" class="section-number selfRef">8.1. </a><a href="#name-normative-references" class="section-name selfRef">Normative References</a>
+<a href="#section-7.1" class="section-number selfRef">7.1. </a><a href="#name-normative-references" class="section-name selfRef">Normative References</a>
         </h3>
 <dl class="references">
 <dt id="RFC2119">[RFC2119]</dt>
@@ -1749,9 +1675,9 @@ unauthorized disclosure and modification.<a href="#section-6-3" class="pilcrow">
 </section>
 </div>
 <div id="sec-informative-references">
-<section id="section-8.2">
+<section id="section-7.2">
         <h3 id="name-informative-references">
-<a href="#section-8.2" class="section-number selfRef">8.2. </a><a href="#name-informative-references" class="section-name selfRef">Informative References</a>
+<a href="#section-7.2" class="section-number selfRef">7.2. </a><a href="#name-informative-references" class="section-name selfRef">Informative References</a>
         </h3>
 <dl class="references">
 <dt id="DIAG">[DIAG]</dt>
@@ -1774,21 +1700,9 @@ unauthorized disclosure and modification.<a href="#section-6-3" class="pilcrow">
         <dd>
 <span class="refAuthor">Graf, T.</span>, <span class="refAuthor">Du, W.</span>, <span class="refAuthor">Feng, A. H.</span>, and <span class="refAuthor">V. Riccobene</span>, <span class="refTitle">"Semantic Metadata Annotation for Network Anomaly Detection"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-ietf-nmop-network-anomaly-semantics-06</span>, <time datetime="2026-07-06" class="refDate">6 July 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-ietf-nmop-network-anomaly-semantics-06">https://datatracker.ietf.org/doc/html/draft-ietf-nmop-network-anomaly-semantics-06</a>&gt;</span>. </dd>
 <dd class="break"></dd>
-<dt id="RFC3339">[RFC3339]</dt>
-        <dd>
-<span class="refAuthor">Klyne, G.</span> and <span class="refAuthor">C. Newman</span>, <span class="refTitle">"Date and Time on the Internet: Timestamps"</span>, <span class="seriesInfo">RFC 3339</span>, <span class="seriesInfo">DOI 10.17487/RFC3339</span>, <time datetime="2002-07" class="refDate">July 2002</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc3339">https://www.rfc-editor.org/rfc/rfc3339</a>&gt;</span>. </dd>
-<dd class="break"></dd>
 <dt id="RFC3444">[RFC3444]</dt>
         <dd>
 <span class="refAuthor">Pras, A.</span> and <span class="refAuthor">J. Schoenwaelder</span>, <span class="refTitle">"On the Difference between Information Models and Data Models"</span>, <span class="seriesInfo">RFC 3444</span>, <span class="seriesInfo">DOI 10.17487/RFC3444</span>, <time datetime="2003-01" class="refDate">January 2003</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc3444">https://www.rfc-editor.org/rfc/rfc3444</a>&gt;</span>. </dd>
-<dd class="break"></dd>
-<dt id="RFC5398">[RFC5398]</dt>
-        <dd>
-<span class="refAuthor">Huston, G.</span>, <span class="refTitle">"Autonomous System (AS) Number Reservation for Documentation Use"</span>, <span class="seriesInfo">RFC 5398</span>, <span class="seriesInfo">DOI 10.17487/RFC5398</span>, <time datetime="2008-12" class="refDate">December 2008</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc5398">https://www.rfc-editor.org/rfc/rfc5398</a>&gt;</span>. </dd>
-<dd class="break"></dd>
-<dt id="RFC5737">[RFC5737]</dt>
-        <dd>
-<span class="refAuthor">Arkko, J.</span>, <span class="refAuthor">Cotton, M.</span>, and <span class="refAuthor">L. Vegoda</span>, <span class="refTitle">"IPv4 Address Blocks Reserved for Documentation"</span>, <span class="seriesInfo">RFC 5737</span>, <span class="seriesInfo">DOI 10.17487/RFC5737</span>, <time datetime="2010-01" class="refDate">January 2010</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc5737">https://www.rfc-editor.org/rfc/rfc5737</a>&gt;</span>. </dd>
 <dd class="break"></dd>
 <dt id="RFC6811">[RFC6811]</dt>
         <dd>
