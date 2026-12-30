@@ -19,8 +19,8 @@
 # Change the file extension to match the format (.xml for XML, etc...)
 #
 ###
-title: "An Information Model for Reporting BGP Routing Anomalies"
-abbrev: "Reporting BGP Routing Anomalies"
+title: "An Information Model for BGP Routing Anomalies"
+abbrev: "BGP Routing Anomalies"
 category: info
 
 docname: draft-zou-nmop-bgp-anomaly-report-latest
@@ -87,8 +87,8 @@ system flagged, and which observations support each finding. Reports
 that list routes, findings, and checks separately can obscure these
 relationships.
 
-This document defines an information model for reporting BGP routing
-anomalies. It describes event information, routing changes, detection
+This document defines an information model for BGP routing anomalies.
+It describes event information, routing changes, detection
 findings, and supporting evidence. It specifies how to associate a
 finding with the change it concerns and with the evidence supporting
 it, independently of the detection method or report format.
@@ -192,7 +192,7 @@ system can compare routes drawn from these views and describe its
 findings using this model. The same model applies to observations
 obtained from other sources.
 
-# Information Model for Reporting BGP Routing Anomalies {#model}
+# Information Model for BGP Routing Anomalies {#model}
 
 ## Model Overview {#overview}
 
