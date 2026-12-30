@@ -60,14 +60,6 @@ author:
     city: Beijing
     country: China
     email: xuke@tsinghua.edu.cn
- -
-    fullname: Xiaoliang Wang
-    initials: X.
-    surname: Wang
-    organization: Tsinghua University
-    city: Beijing
-    country: China
-    email: wangxiaoliang0623@foxmail.com
 
 normative:
   RFC4271:
