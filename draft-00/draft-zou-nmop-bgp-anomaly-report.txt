@@ -9,7 +9,7 @@ Expires: 3 July 2027                                 Tsinghua University
                                                         30 December 2026
 
 
-        An Information Model for Reporting BGP Routing Anomalies
+             An Information Model for BGP Routing Anomalies
                 draft-zou-nmop-bgp-anomaly-report-latest
 
 Abstract
@@ -20,12 +20,11 @@ Abstract
    that list routes, findings, and checks separately can obscure these
    relationships.
 
-   This document defines an information model for reporting BGP routing
-   anomalies.  It describes event information, routing changes,
-   detection findings, and supporting evidence.  It specifies how to
-   associate a finding with the change it concerns and with the evidence
-   supporting it, independently of the detection method or report
-   format.
+   This document defines an information model for BGP routing anomalies.
+   It describes event information, routing changes, detection findings,
+   and supporting evidence.  It specifies how to associate a finding
+   with the change it concerns and with the evidence supporting it,
+   independently of the detection method or report format.
 
 About This Document
 
@@ -84,7 +83,7 @@ Table of Contents
    3.  Relationship to Existing Work
      3.1.  Network Anomaly and Incident Management
      3.2.  BGP Monitoring and Routing Information
-   4.  Information Model for Reporting BGP Routing Anomalies
+   4.  Information Model for BGP Routing Anomalies
      4.1.  Model Overview
      4.2.  Event Information
      4.3.  Routing Changes
@@ -196,7 +195,7 @@ Table of Contents
    this model.  The same model applies to observations obtained from
    other sources.
 
-4.  Information Model for Reporting BGP Routing Anomalies
+4.  Information Model for BGP Routing Anomalies
 
 4.1.  Model Overview
 
