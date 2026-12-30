@@ -5,9 +5,8 @@
 Network Management Operations Working Group                       Q. Zou
 Internet-Draft                                   Zhongguancun Laboratory
 Intended status: Informational                                     K. Xu
-Expires: 2 July 2027                                             X. Wang
-                                                     Tsinghua University
-                                                        29 December 2026
+Expires: 3 July 2027                                 Tsinghua University
+                                                        30 December 2026
 
 
         An Information Model for Reporting BGP Routing Anomalies
@@ -60,7 +59,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 2 July 2027.
+   This Internet-Draft will expire on 3 July 2027.
 
 Copyright Notice
 
@@ -497,10 +496,3 @@ Authors' Addresses
    Beijing
    China
    Email: xuke@tsinghua.edu.cn
-
-
-   Xiaoliang Wang
-   Tsinghua University
-   Beijing
-   China
-   Email: wangxiaoliang0623@foxmail.com
